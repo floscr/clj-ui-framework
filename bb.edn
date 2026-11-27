@@ -149,6 +149,7 @@
               [ui.list-row-test]
               [ui.filters-test]
               [ui.comment-test]
+              [ui.task-rail-test]
               [ui.notification-test]
               [ui.video-player-test]
               [ui.lightbox-test]
@@ -212,6 +213,7 @@
                                       'ui.list-row-test
                                       'ui.filters-test
                                       'ui.comment-test
+                                      'ui.task-rail-test
                                       'ui.notification-test
                                       'ui.video-player-test
                                       'ui.lightbox-test

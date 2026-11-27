@@ -1,0 +1,315 @@
+/* ── Task rail ──────────────────────────────────────────────────
+   Background work as markers on one rail. Every row is one line: the
+   marker on the rail, the title, a grey caption, the meta. A task's own
+   sub-tasks sit on a branch one step in (.task-branch); deeper ones stay
+   on that branch and say who started them, so no row indents twice.
+
+   --task-rail-inset is where the rail runs, from the rail's left edge:
+   set it to the center of the icons above (a session card's) to hang
+   the rail under them. --task-surface is the color under the rail
+   (default --bg-0): markers and icons cut their gap out of it. */
+
+.task-rail,
+.task-branch-rows {
+  --task-dot: var(--size-2);
+  --task-title-x: calc(var(--task-rail-inset) + var(--size-4));
+  --task-line: color-mix(in oklch, var(--fg-2) 30%, var(--task-surface, var(--bg-0)));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.task-rail {
+  --task-rail-inset: var(--size-5);
+}
+
+/* The branch's own rail runs just inside its left edge. */
+.task-branch-rows {
+  --task-rail-inset: var(--size-1);
+  --task-title-x: calc(var(--size-4) - 2px);
+}
+
+/* The line, from the first row's marker to the last one's. */
+.task-rail::before,
+.task-branch-rows::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--task-rail-inset) - 0.5px);
+  top: calc(var(--size-5) / 2);
+  bottom: calc(var(--size-5) / 2);
+  width: 1px;
+  background: var(--task-line);
+}
+
+/* A branch hangs from the row above it: its line starts at the top. */
+.task-branch-rows::before {
+  top: 0;
+}
+
+.task-branch {
+  margin-left: var(--task-title-x);
+  min-width: 0;
+}
+
+/* ── Rows ── */
+
+.task-row,
+.task-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
+  min-width: 0;
+  min-height: calc(var(--size-5) + 2px);
+  padding: 1px var(--size-1) 1px var(--task-title-x);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  line-height: var(--size-5);
+  color: var(--fg-1);
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard);
+}
+
+.task-head {
+  color: var(--fg-2);
+}
+
+.task-row-interactive:hover {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+
+.task-row-active,
+.task-row-active:hover {
+  background: var(--accent-subtle);
+  color: var(--fg-0);
+}
+
+/* The text: a link or button stretched over the row (::after), so the
+   whole row opens the task and trailing controls stay above it. */
+.task-row-open {
+  display: flex;
+  align-items: baseline;
+  gap: var(--size-2);
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+a.task-row-open,
+button.task-row-open {
+  cursor: pointer;
+}
+
+a.task-row-open::after,
+button.task-row-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.task-row-open:focus-visible {
+  outline: none;
+}
+
+.task-row-interactive:has(.task-row-open:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: -2px;
+}
+
+.task-row-title {
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-row-prefix {
+  color: var(--fg-2);
+}
+
+.task-row-caption {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-2);
+}
+
+.task-row-meta {
+  flex-shrink: 0;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-row-trailing {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* A row's own small icon button (task-action). */
+.task-action {
+  display: grid;
+  place-items: center;
+  width: calc(var(--size-4) + 2px);
+  height: calc(var(--size-4) + 2px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
+}
+
+.task-action .icon {
+  width: calc(var(--size-3) + 1px);
+  height: calc(var(--size-3) + 1px);
+}
+
+.task-action:hover {
+  background: var(--bg-1);
+  color: var(--fg-0);
+}
+
+.task-action:active {
+  transform: scale(0.94);
+}
+
+.task-action:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 1px;
+}
+
+/* With a pointer, trailing controls take the meta's place on hover. */
+@media (hover: hover) {
+  .task-row-has-trailing .task-row-trailing { display: none; }
+  .task-row-has-trailing:hover .task-row-trailing,
+  .task-row-has-trailing:focus-within .task-row-trailing { display: flex; }
+  .task-row-has-trailing:hover .task-row-meta,
+  .task-row-has-trailing:focus-within .task-row-meta { display: none; }
+}
+
+/* ── Markers ── */
+
+.task-row-marker,
+.task-head-icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+}
+
+/* Done: a hollow ring. */
+.task-row-marker {
+  left: calc(var(--task-rail-inset) - var(--task-dot) / 2);
+  width: var(--task-dot);
+  height: var(--task-dot);
+  margin-top: calc(var(--task-dot) / -2);
+  border: 1.5px solid var(--fg-2);
+  border-radius: var(--radius-pill);
+  background: var(--task-surface, var(--bg-0));
+}
+
+.task-head-icon {
+  left: calc(var(--task-rail-inset) - var(--size-2));
+  display: grid;
+  place-items: center;
+  width: var(--size-4);
+  height: var(--size-4);
+  margin-top: calc(var(--size-4) / -2);
+  background: var(--task-surface, var(--bg-0));
+  color: var(--fg-2);
+}
+
+.task-head-icon .icon {
+  width: calc(var(--size-3) + 2px);
+  height: calc(var(--size-3) + 2px);
+}
+
+/* Running: a solid dot with a halo breathing out of it. */
+.task-row-running .task-row-marker {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.task-row-running .task-row-marker::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: task-breathe calc(var(--duration-considered) * 5) var(--ease-standard) infinite;
+}
+
+@keyframes task-breathe {
+  0% { transform: scale(1); opacity: 0.45; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Finished, not seen yet: filled. */
+.task-row-unread .task-row-marker {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* Waiting for an answer: amber with a ring, and the row's words lit. */
+.task-row-ask .task-row-marker {
+  border-color: var(--warning);
+  background: var(--warning);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--warning) 25%, transparent);
+}
+
+.task-row-ask .task-row-title {
+  color: var(--fg-0);
+}
+
+.task-row-ask .task-row-meta {
+  color: color-mix(in oklch, var(--warning) 82%, var(--fg-0));
+  font-weight: var(--weight-medium);
+}
+
+.task-row-error .task-row-marker {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.task-row-error .task-row-meta {
+  color: var(--danger-strong);
+}
+
+.task-row-stopped .task-row-marker {
+  border-style: dashed;
+}
+
+.task-row-stopped .task-row-title {
+  color: var(--fg-2);
+}
+
+/* Touch: rows a finger can hit. */
+.clj-ui-touch .task-row,
+.clj-ui-touch .task-head {
+  min-height: var(--control-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-row-running .task-row-marker::after { animation: none; opacity: 0; }
+  .task-row-running .task-row-marker { box-shadow: 0 0 0 3px var(--accent-subtle); }
+  .task-row,
+  .task-head { transition: none; }
+}

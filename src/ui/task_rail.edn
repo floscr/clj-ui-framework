@@ -1,0 +1,99 @@
+{:id :task-rail
+ :title "Task rail"
+ :summary "Background work as markers on one rail, a running task breathing, its sub-tasks on one flat branch, so a deep tree of agents or jobs stays one line per task in a narrow sidebar."
+ :category :data
+ :group "Status"
+ :keywords ["task" "tasks" "agent" "agents" "sub-agent" "subagent" "jobs" "background" "tree" "nested" "rail" "status" "running" "sidebar"]
+
+ :when-to-use
+ ["The agents or jobs a session started, listed under it in a sidebar, some of which started their own."
+  "Background work whose state matters more than its details: running, waiting for an answer, failed, finished and not seen yet."
+  "A tree of tasks in a narrow column, where indenting every level would eat the titles."]
+
+ :when-not-to-use
+ ["Use list-row for records that do not run, have no state and open a detail view."
+  "Use processing-bar for a few uploads or exports in progress with thumbnails and a spinner."
+  "Use comment for a discussion: bodies of text with authors and replies."
+  "Use file-browser for a tree whose exact shape is the point (folders inside folders)."]
+
+ :usage "(require '[ui.task-rail :as task-rail])\n\n(task-rail/task-rail {}\n  (task-rail/task-head {:icon :map-pin :title \"Interpreter PR #8\"})\n  (task-rail/task-row {:status :done :prefix \"Review\" :title \"finding the work\" :meta \"18m\" :href \"#w1\"})\n  (task-rail/task-row {:status :running :prefix \"Ask\" :title \"do it\" :meta \"6m\" :href \"#ask\"})\n  (task-rail/task-branch {}\n    (task-rail/task-row {:status :running :title \"rename-flow video\" :caption \"fable\" :meta \"4m\" :active true})\n    (task-rail/task-row {:status :done :title \"voice-over script\" :caption \"from rename-flow video · sonnet\" :meta \"2m\"}))\n  (task-rail/task-row {:status :ask :prefix \"Ask\" :title \"its not running\"}))"
+
+ :examples
+ [{:title "From a tree: flat-branch puts every descendant on one branch"
+   :code "(let [ask {:title \"do it\" :status :running\n           :children [{:title \"rename-flow video\" :model \"fable\" :status :running\n                       :children [{:title \"render the frames\" :model \"haiku\" :status :running}]}]}]\n  (task-rail/task-rail {}\n    (task-rail/task-row {:status (:status ask) :prefix \"Ask\" :title (:title ask)})\n    (apply task-rail/task-branch {}\n           (for [{:keys [title model status from]} (task-rail/flat-branch ask)]\n             (task-rail/task-row {:status status :title title\n                                  :caption (if from (str \"from \" from \" · \" model) model)})))))"}
+  {:title "A stop button that takes the meta's place on hover"
+   :code "(task-rail/task-row {:status :running :title \"render the frames\" :meta \"1m\" :on-click open!}\n  (task-rail/task-action {:icon :circle-x :label \"Stop task\" :on-click stop!}))"}
+  {:title "Hang the rail under the icons above it"
+   :code ";; the session card's icon is centered 21px from the sidebar's padding edge\n(task-rail/task-rail {:attrs {:style {:--task-rail-inset \"21px\"}}} ...)"}]
+
+ :api
+ [{:fn "task-rail"
+   :doc "The rail: one line with a marker per row. Set --task-rail-inset (default --size-5) to move the line under icons above it, --task-surface when it sits on another surface than --bg-0."
+   :children "task-head, task-row and task-branch elements."
+   :props [{:name :class :type "string"} {:name :attrs :type "map"}]}
+  {:fn "task-head"
+   :doc "A quiet heading on the rail with an icon in place of a marker: what the tasks below work for."
+   :props [{:name :icon :type "keyword" :default ":map-pin" :doc "Icon on the rail."}
+           {:name :title :type "string | hiccup" :doc "One line, truncated."}
+           {:name :href :type "string" :doc "The heading opens this link."}
+           {:name :on-click :type "fn" :doc "The heading is a button (:cljs and :squint)."}
+           {:name :class :type "string"} {:name :attrs :type "map"}]}
+  {:fn "task-row"
+   :doc "One task on one line: marker, muted prefix and title, a grey caption, the meta. With :href or :on-click the whole row opens it (a stretched link or button)."
+   :children "Trailing controls (a stop or dismiss icon button). With a pointer they replace the meta while the row is hovered or focused; on touch both show."
+   :props [{:name :status :type "keyword" :default ":done" :doc ":running (a breathing dot), :ask (needs an answer), :error, :unread (finished, not seen yet), :done (a hollow ring), :stopped (a dashed ring)."}
+           {:name :prefix :type "string" :doc "The kind of task, muted before the title: \"Ask\", \"Review\"."}
+           {:name :title :type "string | hiccup" :doc "What the task does. Truncated at the end."}
+           {:name :caption :type "string | hiccup" :doc "Grey text after the title: the model, who started it (\"from rename-flow video · haiku\")."}
+           {:name :meta :type "string | hiccup" :doc "Trailing text, usually the age. :ask, :error and :stopped show \"needs you\", \"failed\", \"stopped\" without it."}
+           {:name :active :type "boolean" :doc "The task in view: an accent tint and aria-current."}
+           {:name :href :type "string" :doc "The row opens this link."}
+           {:name :on-click :type "fn" :doc "The row is a button (:cljs and :squint)."}
+           {:name :class :type "string"} {:name :attrs :type "map"}]}
+  {:fn "task-action"
+   :doc "A small icon button sized for a row's trailing slot (18px): stop, dismiss. Its label is the aria-label and the tooltip."
+   :props [{:name :icon :type "keyword" :default ":x"}
+           {:name :label :type "string" :doc "What it does: \"Stop task\", \"Dismiss\"."}
+           {:name :on-click :type "fn" :doc "Click handler (:cljs and :squint)."}
+           {:name :class :type "string"} {:name :attrs :type "map"}]}
+  {:fn "task-branch"
+   :doc "The sub-tasks of the row above, one step in on a line of their own. Put every descendant here (see flat-branch); a deeper one names who started it in its :caption."
+   :children "task-row elements."
+   :props [{:name :class :type "string"} {:name :attrs :type "map"}]}
+  {:fn "flat-branch"
+   :doc "A task's subtree as the flat branch task-branch shows: every descendant in reading order without its children, :from (the title of the task that started it) on all but the direct children. Opts {:children-key :title-key} name other keys than :children and :title."}
+  {:fn "status-label"
+   :doc "Words for a status: \"running\", \"needs you\", \"failed\", \"done, not seen yet\", \"stopped\", \"done\"."}
+  {:fn "task-row-classes" :doc "Class string for {:status :active :interactive}."}
+  {:fn "task-row-class-list" :doc "Vector form of task-row-classes."}]
+
+ :keyboard [["Tab" "Moves to the next row that opens a task, then into its trailing controls."]
+            ["Enter" "Opens the focused task (a link or a button)."]]
+
+ :accessibility
+ ["The rail and each branch are lists; every row is a list item, the active one has aria-current."
+  "State is never color alone: running breathes, an ask has a ring and the words \"needs you\", a failed task says \"failed\", a stopped one has a dashed ring. Each row also carries its status as screen-reader text."
+  "The marker and the heading's icon are decorative (aria-hidden)."]
+
+ :motion
+ ["A running task's dot breathes: a halo grows out of it and fades over 2.4s, on repeat. No spinners."
+  "Rows fill on hover over duration-fast."
+  "With reduced motion the halo is a still ring and nothing transitions."]
+
+ :responsive
+ ["One line per task whatever the depth: a branch costs its 36px step once, deeper tasks stay on it."
+  "Titles and captions are cut at the end; the title keeps its width before the caption gives way."
+  "Rows are 22px, 36px on touch (.clj-ui-touch)."]
+
+ :targets
+ {:clj "Static markup; rows with :href are links, :on-click is ignored."
+  :cljs "Replicant: :on-click makes the row a button. :class may be a vector."
+  :squint "Same as :cljs, with flat :on-click."}
+
+ :notes-for-ai
+ ["Build it as task-rail > task-head / task-row / task-branch. Put a branch right after the row whose sub-tasks it holds. Do not nest task-branch inside task-branch: call flat-branch on the parent and pass :from into the caption."
+  "Keep rows to one line: put the model and who started it in :caption, the age in :meta."
+  "Pass trailing stop or dismiss buttons (task-action) as children of task-row, not inside :meta."
+  "Set --task-rail-inset so the line runs under the icon of whatever sits above the rail."]
+
+ :related [:list-row :comment :processing-bar :sidebar :file-browser :spinner]}

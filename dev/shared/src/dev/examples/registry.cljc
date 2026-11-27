@@ -64,6 +64,7 @@
             [dev.examples.list-row :as list-row]
             [dev.examples.filters :as filters]
             [dev.examples.comment :as comment]
+            [dev.examples.task-rail :as task-rail]
             [dev.examples.notification :as notification]
             [dev.examples.video-player :as video-player]
             [dev.examples.canvas :as canvas]))
@@ -126,6 +127,7 @@
    {:id :list-row        :title "List row"        :examples list-row/examples}
    {:id :filters         :title "Filters"         :examples filters/examples}
    {:id :comment         :title "Comment"         :examples comment/examples}
+   {:id :task-rail       :title "Task rail"       :examples task-rail/examples}
    {:id :notification    :title "Notification"    :examples notification/examples}
    {:id :video-player    :title "Video player"    :examples video-player/examples}
    {:id :canvas          :title "Canvas"          :examples canvas/examples}])

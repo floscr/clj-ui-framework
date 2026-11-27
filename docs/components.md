@@ -4,7 +4,7 @@
 > See `AGENTS.md` for conventions, per-target pitfalls, and how to
 > add new components and icons. Agents: start at `docs/llms.txt`.
 
-## Components (59)
+## Components (60)
 
 ### Actions
 
@@ -75,6 +75,7 @@
 | [Metric](components/metric.md) | `ui.metric` | A number with its label, unit, change and hint, as a bordered tile or a row of equal columns: the KPI row of a dashboard, the stats of a record. | `metric-class-list`, `metric-classes`, `metric`, `metric-row` |
 | [Pagination](components/pagination.md) | `ui.pagination` | Move through a long collection with numbered pages and previous and next links. | `pagination-item-class-list`, `pagination-item-classes`, `pagination` |
 | [Table](components/table.md) | `ui.table` | Records in columns from a headers vector and row vectors, with striped and bordered variants. | `table-class-list`, `table-classes`, `table` |
+| [Task rail](components/task-rail.md) | `ui.task-rail` | Background work as markers on one rail, a running task breathing, its sub-tasks on one flat branch, so a deep tree of agents or jobs stays one line per task in a narrow sidebar. | `status-label`, `flat-branch`, `task-row-class-list`, `task-row-classes`, `task-rail`, `task-head`, `task-row`, `task-action`, `task-branch` |
 
 ### Layout
 
