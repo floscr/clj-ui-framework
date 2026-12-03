@@ -212,7 +212,7 @@ Inline :left / :width for a timed-layout placement; nil for a card with the colu
 
 ## Notes for AI
 
-- Event maps: {:title :date :time-start :time-end :color :done? :task? :state}; :state draws a task's open to-do state (:active :next :waiting :hold :cancelled) in its checkbox; colors are :accent :danger :success :warning :blue :teal :pink :orange.
+- Event maps: {:title :date :time-start :time-end :color :corner :done? :task? :state}; :corner is a second color drawn as a wedge in the top-right corner of pills and timeline blocks; :state draws a task's open to-do state (:active :next :waiting :hold :cancelled) in its checkbox; colors are :accent :danger :success :warning :blue :teal :pink :orange.
 - Full documentation with markup contracts lives in src/ui/calendar.md.
 
 ## Related

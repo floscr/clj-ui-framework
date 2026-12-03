@@ -79,7 +79,17 @@
            (cal-events/event-pill-class-list {:layout :inline}))))
   (testing "stacked task"
     (is (= ["cal-event-pill" "cal-event-default" "cal-event-pill-stacked" "cal-event-task"]
-           (cal-events/event-pill-class-list {:layout :stacked :task? true})))))
+           (cal-events/event-pill-class-list {:layout :stacked :task? true}))))
+  (testing "a corner colour comes last"
+    (is (= ["cal-event-pill" "cal-event-danger" "cal-event-pill-stacked" "cal-event-corner" "cal-corner-blue"]
+           (cal-events/event-pill-class-list {:color :danger :layout :stacked :corner "blue"})))))
+
+(deftest event-corner-class-list-test
+  (is (= ["cal-event-corner" "cal-corner-teal"] (cal-events/event-corner-class-list :teal)))
+  (is (= ["cal-event-corner" "cal-corner-teal"] (cal-events/event-corner-class-list "teal")))
+  (testing "none, or a colour that isn't one of event-colors"
+    (is (= [] (cal-events/event-corner-class-list nil)))
+    (is (= [] (cal-events/event-corner-class-list :mauve)))))
 
 (deftest ticker-day-class-list-test
   (testing "default"
@@ -355,3 +365,17 @@
     (is (re-find #"cal-week-event[^\"]* is-stacked" html))
     (is (re-find #"left: calc\(20.0% \+ 1px\); width: calc\(80.0% - 3px\)" html))
     (is (= 1 (count (re-seq #"left: calc" html))) "the others keep the stylesheet's inset")))
+
+(deftest corner-wedge-render-test
+  (let [days (mapv (fn [i] {:date (str "2026-11-" (+ 16 i)) :day (+ 16 i) :dow i}) (range 7))
+        evts [{:title "Lunch" :date "2026-11-17" :time-start "12:00" :time-end "13:00" :color :danger :corner :blue}
+              {:title "Trip" :date "2026-11-18" :color :danger :corner :teal}
+              {:title "Plain" :date "2026-11-17" :time-start "15:00" :time-end "16:00" :color :danger}]
+        week (str (cal-events/week-timeline {:days days :events evts}))
+        day  (str (cal-events/day-timeline {:events evts :date "2026-11-17"}))
+        pill (str (cal-events/event-pill {:event (first evts)}))]
+    (is (re-find #"cal-week-event cal-event-danger cal-event-corner cal-corner-blue" week))
+    (is (re-find #"cal-week-alldayevent cal-event-danger cal-event-corner cal-corner-teal" week))
+    (is (re-find #"cal-timeline-event cal-event-danger cal-event-corner cal-corner-blue" day))
+    (is (re-find #"cal-event-pill cal-event-danger cal-event-corner cal-corner-blue" pill))
+    (is (= 2 (count (re-seq #"cal-event-corner" week))) "an event without :corner gets none")))

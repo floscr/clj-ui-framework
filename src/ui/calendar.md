@@ -161,6 +161,7 @@ Events are plain maps:
  :time-start "09:00"          ;; HH:MM or nil
  :time-end   "09:30"          ;; HH:MM or nil
  :color      :accent          ;; see Event Colors below, or nil
+ :corner     nil              ;; a second colour as a corner wedge, see Corner Wedge
  :done?      false
  :task?      false            ;; render as a checkbox row, not a pill
  :state      nil}             ;; optional open to-do state, see Task States
@@ -197,6 +198,16 @@ Eight named colors, all with automatic dark-mode variants. Pass `nil` for the de
 - Categorical palettes (for coloring sources/series that need to stay distinguishable): `:blue`, `:teal`, `:pink`, `:orange`
 
 The full set is `ui.calendar-events/event-colors`. Hues are spaced so all eight read as distinct: danger 25 · orange 55 · warning 76 · success 152 · teal 195 · blue 245 · accent 286 · pink 345.
+
+## Corner Wedge
+
+An event's `:corner` (one of the event colors, nil for none) draws a small
+wedge in the top-right corner of its month pill, week block, all-day chip and
+day-timeline block, for a second colour: the calendar a shared event was
+copied to, say. The wedge is the colour at 55% over the event's own, 11px on
+pills and chips, 13px on timeline blocks. It is the element's `::after`
+(classes `cal-event-corner cal-corner-<color>`, from
+`event-corner-class-list`). Agenda rows and dots don't draw it.
 
 ## Date Utilities
 

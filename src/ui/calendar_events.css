@@ -571,6 +571,60 @@
   :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-default { background: var(--gray-400); }
 }
 
+/* ── Corner wedge ────────────────────────────────────────────────────
+   An event's :corner colour (event-corner-class-list): a small wedge in the
+   top-right corner of its pill or block, e.g. the calendar a shared event
+   was copied to. The colour shows at 55% over the event's own, so it sits
+   in it quietly. It is drawn by ::after because the colour classes set the
+   `background` shorthand, which resets a background-image on the event. */
+.cal-event-corner { --cal-corner-size: 11px; }
+.cal-week-event.cal-event-corner,
+.cal-timeline-event.cal-event-corner { --cal-corner-size: 13px; }
+.cal-event-pill.cal-event-corner,
+.cal-week-alldayevent.cal-event-corner { position: relative; }
+.cal-event-corner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--cal-corner-size);
+  height: var(--cal-corner-size);
+  border-top-right-radius: inherit;
+  background: linear-gradient(to bottom left,
+                              color-mix(in oklab, var(--cal-corner) 55%, transparent) 50%,
+                              transparent calc(50% + 0.6px));
+  pointer-events: none;
+}
+
+.cal-corner-accent  { --cal-corner: var(--accent-500); }
+.cal-corner-danger  { --cal-corner: var(--danger-500); }
+.cal-corner-success { --cal-corner: var(--success-500); }
+.cal-corner-warning { --cal-corner: var(--warning-500); }
+.cal-corner-blue    { --cal-corner: var(--blue-500); }
+.cal-corner-teal    { --cal-corner: var(--teal-500); }
+.cal-corner-pink    { --cal-corner: var(--pink-500); }
+.cal-corner-orange  { --cal-corner: var(--orange-500); }
+
+[data-theme="dark"] .cal-corner-accent  { --cal-corner: var(--accent-400); }
+[data-theme="dark"] .cal-corner-danger  { --cal-corner: var(--danger-400); }
+[data-theme="dark"] .cal-corner-success { --cal-corner: var(--success-400); }
+[data-theme="dark"] .cal-corner-warning { --cal-corner: var(--warning-400); }
+[data-theme="dark"] .cal-corner-blue    { --cal-corner: var(--blue-400); }
+[data-theme="dark"] .cal-corner-teal    { --cal-corner: var(--teal-400); }
+[data-theme="dark"] .cal-corner-pink    { --cal-corner: var(--pink-400); }
+[data-theme="dark"] .cal-corner-orange  { --cal-corner: var(--orange-400); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cal-corner-accent  { --cal-corner: var(--accent-400); }
+  :root:not([data-theme="light"]) .cal-corner-danger  { --cal-corner: var(--danger-400); }
+  :root:not([data-theme="light"]) .cal-corner-success { --cal-corner: var(--success-400); }
+  :root:not([data-theme="light"]) .cal-corner-warning { --cal-corner: var(--warning-400); }
+  :root:not([data-theme="light"]) .cal-corner-blue    { --cal-corner: var(--blue-400); }
+  :root:not([data-theme="light"]) .cal-corner-teal    { --cal-corner: var(--teal-400); }
+  :root:not([data-theme="light"]) .cal-corner-pink    { --cal-corner: var(--pink-400); }
+  :root:not([data-theme="light"]) .cal-corner-orange  { --cal-corner: var(--orange-400); }
+}
+
 /* ── Event More Indicator ────────────────────────────────────────── */
 
 .cal-event-more {

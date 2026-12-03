@@ -12,6 +12,8 @@
 ;;   :time-start - "HH:MM" string or nil
 ;;   :time-end   - "HH:MM" string or nil
 ;;   :color      - one of event-colors (as keyword or string), or nil (default gray)
+;;   :corner     - one of event-colors, or nil: a second colour, a wedge in the
+;;                 event's top-right corner (see event-corner-class-list)
 ;;   :done?      - boolean
 
 (def event-colors
@@ -27,6 +29,21 @@
     (if (and c (contains? event-colors c))
       (str "cal-event-" c)
       "cal-event-default")))
+
+(defn event-corner-class-list
+  "Classes for an event's :corner, a second colour drawn as a small wedge in
+   its top-right corner (e.g. the calendar a shared event was copied to).
+   Empty without one or for a colour outside event-colors."
+  [corner]
+  (let [c (some-> corner util/kw-name)]
+    (if (and c (contains? event-colors c))
+      ["cal-event-corner" (str "cal-corner-" c)]
+      [])))
+
+(defn- corner-suffix
+  "event-corner-class-list as a class-string suffix (leading space), or \"\"."
+  [corner]
+  (apply str (map (fn [c] (str " " c)) (event-corner-class-list corner))))
 
 (def ^:private state-ranks
   "Order of task states within one time slot; no state sits with todo."
@@ -215,14 +232,16 @@
      :color  - one of event-colors, or nil
      :done?  - boolean
      :task?  - boolean (render as a checkbox to-do item, not a solid pill)
+     :corner - a second colour, see event-corner-class-list
      :layout - :inline (default) one row: stripe, time, title;
                :stacked a filled block with the muted time range above a
                bold title (roomy desktop month grids)"
-  [{:keys [color done? task? layout]}]
-  (cond-> ["cal-event-pill" (event-color-class color)]
-    (= "stacked" (some-> layout util/kw-name)) (conj "cal-event-pill-stacked")
-    task? (conj "cal-event-task")
-    done? (conj "cal-event-done")))
+  [{:keys [color done? task? layout corner]}]
+  (-> (cond-> ["cal-event-pill" (event-color-class color)]
+        (= "stacked" (some-> layout util/kw-name)) (conj "cal-event-pill-stacked")
+        task? (conj "cal-event-task")
+        done? (conj "cal-event-done"))
+      (into (event-corner-class-list corner))))
 
 (defn event-pill-classes
   "Returns a space-joined class string for an event pill."
@@ -320,7 +339,7 @@
         done? (:done? event)
         task? (:task? event)]
     #?(:squint
-       [:div {:class (event-pill-classes {:color color :done? done? :task? task? :layout layout})
+       [:div {:class (event-pill-classes {:color color :done? done? :task? task? :layout layout :corner (:corner event)})
               :on-click (when on-click
                           (fn [e]
                             (.stopPropagation e)
@@ -336,7 +355,7 @@
         [:span {:class "cal-event-title"} title]]
 
        :cljs
-       [:div {:class (event-pill-class-list {:color color :done? done? :task? task? :layout layout})
+       [:div {:class (event-pill-class-list {:color color :done? done? :task? task? :layout layout :corner (:corner event)})
               :on (cond-> {}
                     on-click (assoc :click (fn [e]
                                              (.stopPropagation e)
@@ -352,7 +371,7 @@
         [:span {:class ["cal-event-title"]} title]]
 
        :clj
-       [:div {:class (event-pill-classes {:color color :done? done? :task? task? :layout layout})}
+       [:div {:class (event-pill-classes {:color color :done? done? :task? task? :layout layout :corner (:corner event)})}
         (when task? (event-task-check event))
         (when time-str
           [:span {:class "cal-event-time"} time-str])
@@ -1034,7 +1053,7 @@
              cards (map (fn [evt]
                           (let [s   (hhmm->minutes (:time-start evt))
                                 dur (event-duration-minutes evt)]
-                            [:div {:class (str "cal-timeline-event " (event-color-class (:color evt)))
+                            [:div {:class (str "cal-timeline-event " (event-color-class (:color evt)) (corner-suffix (:corner evt)))
                                    :style {"top" (str (px (- s start-off)) "px")
                                            "height" (str (px dur) "px")}
                                    :on-click (when on-event-click
@@ -1069,7 +1088,7 @@
              cards (map (fn [evt]
                           (let [s   (hhmm->minutes (:time-start evt))
                                 dur (event-duration-minutes evt)]
-                            [:div {:class ["cal-timeline-event" (event-color-class (:color evt))]
+                            [:div {:class (into ["cal-timeline-event" (event-color-class (:color evt))] (event-corner-class-list (:corner evt)))
                                    :style {:top (str (px (- s start-off)) "px")
                                            :height (str (px dur) "px")}
                                    :on (cond-> {}
@@ -1104,7 +1123,7 @@
              cards (map (fn [evt]
                           (let [s   (hhmm->minutes (:time-start evt))
                                 dur (event-duration-minutes evt)]
-                            [:div {:class (str "cal-timeline-event " (event-color-class (:color evt)))
+                            [:div {:class (str "cal-timeline-event " (event-color-class (:color evt)) (corner-suffix (:corner evt)))
                                    :style (str "top: " (px (- s start-off)) "px; height: " (px dur) "px")}
                              [:div {:class "cal-timeline-event-head"}
                               [:span {:class "cal-timeline-event-title"} (:title evt)]
@@ -1181,7 +1200,7 @@
                                  (into [:div {:class (str "cal-week-alldaycol"
                                                          (when (= (:date d) today-str) " is-today"))}]
                                        (map (fn [evt]
-                                              [:div {:class (str "cal-week-alldayevent " (event-color-class (:color evt))
+                                              [:div {:class (str "cal-week-alldayevent " (event-color-class (:color evt)) (corner-suffix (:corner evt))
                                                                  (when (:task? evt) " cal-week-alldayevent-task")
                                                                  (when (:done? evt) " cal-event-done"))
                                                      :on-click (when on-event-click (fn [_e] (on-event-click evt)))
@@ -1213,7 +1232,7 @@
                                                 (let [s   (hhmm->minutes (:time-start evt))
                                                       dur (event-duration-minutes evt)
                                                       col (timed-layout-style place)]
-                                                  [:div {:class (str "cal-week-event " (event-color-class (:color evt))
+                                                  [:div {:class (str "cal-week-event " (event-color-class (:color evt)) (corner-suffix (:corner evt))
                                                                      (when (:stacked? place) " is-stacked"))
                                                          :style (cond-> {"top" (str (px (- s start-off)) "px")
                                                                          "height" (str (px dur) "px")}
@@ -1260,9 +1279,10 @@
                           (map (fn [d]
                                  (into [:div {:class ["cal-week-alldaycol" (when (= (:date d) today-str) "is-today")]}]
                                        (map (fn [evt]
-                                              [:div {:class ["cal-week-alldayevent" (event-color-class (:color evt))
-                                                             (when (:task? evt) "cal-week-alldayevent-task")
-                                                             (when (:done? evt) "cal-event-done")]
+                                              [:div {:class (into ["cal-week-alldayevent" (event-color-class (:color evt))
+                                                                    (when (:task? evt) "cal-week-alldayevent-task")
+                                                                    (when (:done? evt) "cal-event-done")]
+                                                                   (event-corner-class-list (:corner evt)))
                                                      :on (cond-> {}
                                                            on-event-click (assoc :click (fn [_e] (on-event-click evt)))
                                                            on-event-context-menu (assoc :contextmenu
@@ -1292,8 +1312,9 @@
                                                 (let [s   (hhmm->minutes (:time-start evt))
                                                       dur (event-duration-minutes evt)
                                                       col (timed-layout-style place)]
-                                                  [:div {:class ["cal-week-event" (event-color-class (:color evt))
-                                                                 (when (:stacked? place) "is-stacked")]
+                                                  [:div {:class (into ["cal-week-event" (event-color-class (:color evt))
+                                                                        (when (:stacked? place) "is-stacked")]
+                                                                       (event-corner-class-list (:corner evt)))
                                                          :style (cond-> {:top (str (px (- s start-off)) "px")
                                                                          :height (str (px dur) "px")}
                                                                   col (merge col))
@@ -1342,7 +1363,7 @@
                                  (into [:div {:class (str "cal-week-alldaycol"
                                                          (when (= (:date d) today-str) " is-today"))}]
                                        (map (fn [evt]
-                                              [:div {:class (str "cal-week-alldayevent " (event-color-class (:color evt))
+                                              [:div {:class (str "cal-week-alldayevent " (event-color-class (:color evt)) (corner-suffix (:corner evt))
                                                                  (when (:task? evt) " cal-week-alldayevent-task")
                                                                  (when (:done? evt) " cal-event-done"))}
                                                (if (:task? evt)
@@ -1368,7 +1389,7 @@
                                                 (let [s   (hhmm->minutes (:time-start evt))
                                                       dur (event-duration-minutes evt)
                                                       col (timed-layout-style place)]
-                                                  [:div {:class (str "cal-week-event " (event-color-class (:color evt))
+                                                  [:div {:class (str "cal-week-event " (event-color-class (:color evt)) (corner-suffix (:corner evt))
                                                                      (when (:stacked? place) " is-stacked"))
                                                          :style (str "top: " (px (- s start-off)) "px; height: " (px dur) "px"
                                                                      (when col (str "; left: " (:left col) "; width: " (:width col))))}
