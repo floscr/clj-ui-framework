@@ -161,11 +161,11 @@
 #?(:cljs
    (defn- start-col-move!
      "Mouse-drag header `th` among its row's movable headers
-      ([data-col-movable]). The column lifts out as a floating copy (its
-      header and the cells on screen) that follows the pointer; where it was
-      an empty slot stays, and the other columns slide aside so the slot is
-      always where it would land (transforms in a style rule, no
-      re-render). On release the copy settles into the slot and `on-move`
+      ([data-col-movable]). The header lifts out as a floating copy that
+      follows the pointer; where it was an empty slot stays, and the other
+      headers slide aside so the slot is always where it would land
+      (transforms in a style rule, no re-render). The body stays still until
+      the drop. On release the copy settles into the slot and `on-move`
       gets (from to), positions among the movable headers. Escape cancels;
       near the scroller's edges the table scrolls. Starts after 4px, so a
       click stays a click."
@@ -174,7 +174,7 @@
                 (not (.closest (.-target e) ".table-col-resize, input, button, a, label, select, textarea")))
        (let [table    (.closest th "table")
              scroller (or (.closest table ".table-wrapper") (.-parentElement table))
-             sel      (fn [el] (str "[data-table-moving] > * > tr > :nth-child(" (inc (.-cellIndex el)) "):not([colspan])"))
+             sel      (fn [el] (str "[data-table-moving] > thead > tr > :nth-child(" (inc (.-cellIndex el)) ")"))
              movable  (js/Array.from (.querySelectorAll (.-parentElement th) ":scope > [data-col-movable]"))
              n        (.-length movable)
              from     (.indexOf movable th)
@@ -219,12 +219,11 @@
                                              (range n))))))
              build-ghost
              (fn []
-               ;; a one-column copy of the table: the same classes on the
-               ;; table, its rows and cells, so the app's styles still apply
-               ;; (a group row's spanning cell becomes an empty one)
+               ;; a copy of the header cell in a table with the same
+               ;; classes, so the app's styles still apply
                (let [hr     (.getBoundingClientRect th)
                      top    (.-top hr)
-                     bottom (min (.-bottom (.getBoundingClientRect table)) (.-innerHeight js/window))
+                     bottom (.-bottom hr)
                      g      (.createElement js/document "div")
                      t2     (.createElement js/document "table")
                      head   (.createElement js/document "thead")

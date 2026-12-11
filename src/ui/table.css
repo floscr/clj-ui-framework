@@ -70,16 +70,17 @@
   user-select: none;
 }
 
-/* Moving: drag a header (col-move-attrs, mouse only). The column lifts
-   out as .table-col-ghost; the others slide aside (transforms the runtime
-   writes per column), leaving an empty slot where it will land. */
+/* Moving: drag a header (col-move-attrs, mouse only). The header lifts
+   out as .table-col-ghost; the other headers slide aside (transforms the
+   runtime writes per column), leaving an empty slot where it will land.
+   The body stays still until the drop. */
 @media (hover: hover) {
   .table th[data-col-movable] {
     cursor: grab;
   }
 }
 
-.table-moving > * > tr > :not([colspan]) {
+.table-moving > thead > tr > * {
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
