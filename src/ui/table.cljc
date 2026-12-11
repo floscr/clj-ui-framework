@@ -161,8 +161,8 @@
 #?(:cljs
    (defn- start-col-move!
      "Mouse-drag header `th` among its row's movable headers
-      ([data-col-movable]). The header lifts out as a floating copy that
-      follows the pointer; where it was an empty slot stays, and the other
+      ([data-col-movable]). The header lifts out as a floating chip with its
+      label that follows the pointer; where it was an empty slot stays, and the other
       headers slide aside so the slot is always where it would land
       (transforms in a style rule, no re-render). The body stays still until
       the drop. On release the copy settles into the slot and `on-move`
@@ -184,7 +184,10 @@
              widths   (.map movable (fn [h] (.-width (.getBoundingClientRect h))))
              w        (aget widths from)
              start-x  (.-clientX e)
-             grab     (- start-x (.-left (.getBoundingClientRect th)))
+             ;; the floating chip: the header's width up to 240px, held
+             ;; where it was grabbed (inside the chip)
+             gw       (min w 240)
+             grab     (min (- start-x (.-left (.getBoundingClientRect th))) (- gw 12))
              started  (atom false)
              settling (atom false)
              to       (atom from)
@@ -219,44 +222,26 @@
                                              (range n))))))
              build-ghost
              (fn []
-               ;; a copy of the header cell in a table with the same
-               ;; classes, so the app's styles still apply
-               (let [hr     (.getBoundingClientRect th)
-                     top    (.-top hr)
-                     bottom (.-bottom hr)
-                     g      (.createElement js/document "div")
-                     t2     (.createElement js/document "table")
-                     head   (.createElement js/document "thead")
-                     body   (.createElement js/document "tbody")
-                     idx    (.-cellIndex th)]
+               ;; a chip with the column's label, the header's height and
+               ;; font: the cell itself carries more (a select box, a grip)
+               ;; than looks right off the table
+               (let [hr (.getBoundingClientRect th)
+                     cs (js/getComputedStyle th)
+                     g  (.createElement js/document "div")]
                  (set! (.-className g) "table-col-ghost")
-                 (set! (.-left (.-style g)) (str (.-left hr) "px"))
-                 (set! (.-top (.-style g)) (str top "px"))
-                 (set! (.-width (.-style g)) (str (.-width hr) "px"))
-                 (set! (.-height (.-style g)) (str (- bottom top) "px"))
-                 (set! (.-className t2) (.-className table))
-                 (.forEach (js/Array.from (.-rows table))
-                           (fn [row]
-                             (let [r (.getBoundingClientRect row)]
-                               (when (and (< (.-top r) bottom) (> (.-bottom r) (- top 1)))
-                                 (let [c   (aget (.-cells row) idx)
-                                       own (and c (= (.-cellIndex c) idx) (not (.hasAttribute c "colspan")))
-                                       tr  (.createElement js/document "tr")
-                                       cl  (if own
-                                             (.cloneNode c true)
-                                             (.createElement js/document (if (= "THEAD" (.-tagName (.-parentElement row))) "th" "td")))]
-                                   (set! (.-className tr) (.-className row))
-                                   (set! (.-height (.-style tr)) (str (.-height r) "px"))
-                                   (.appendChild tr cl)
-                                   (.appendChild (if (= "THEAD" (.-tagName (.-parentElement row))) head body) tr))))))
-                 (.appendChild t2 head)
-                 (.appendChild t2 body)
-                 (.appendChild g t2)
+                 (set! (.-textContent g) (str/trim (.-textContent th)))
+                 (set! (.-left (.-style g)) (str (- start-x grab) "px"))
+                 (set! (.-top (.-style g)) (str (.-top hr) "px"))
+                 (set! (.-width (.-style g)) (str gw "px"))
+                 (set! (.-height (.-style g)) (str (.-height hr) "px"))
+                 (set! (.-font (.-style g)) (.-font cs))
+                 (set! (.-paddingLeft (.-style g)) (.-paddingLeft cs))
+                 (set! (.-paddingRight (.-style g)) (.-paddingRight cs))
                  (.appendChild (.-body js/document) g)
                  g))
              place!   (fn [x]
                         (let [sr (.getBoundingClientRect scroller)
-                              l  (max (.-left sr) (min (- (.-right sr) w) (- x grab)))]
+                              l  (max (.-left sr) (min (- (.-right sr) gw) (- x grab)))]
                           (set! (.-left (.-style @ghost)) (str l "px"))))
              autoscroll! (fn [x]
                            (let [sr (.getBoundingClientRect scroller)]
