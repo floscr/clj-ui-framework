@@ -29,3 +29,30 @@
       (let [tbl (nth result 2)]
         (is (= :table (first tbl)))
         (is (= "table" (get-in tbl [1 :class])))))))
+
+(deftest col-style-test
+  (testing "an unsized column has no style"
+    (is (nil? (table/col-style nil))))
+  (testing "a px column is fixed and ellipsizes"
+    (is (= "width: 120px; min-width: 120px; max-width: 120px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis;"
+           (table/col-style 120))))
+  (testing ":content-width, also as a string (squint, JSON)"
+    (is (= "width: auto; min-width: max-content; max-width: none;"
+           (table/col-style :content-width)
+           (table/col-style "content-width")))
+    (is (table/content-width? "content-width"))
+    (is (not (table/content-width? 120)))))
+
+(deftest table-widths-test
+  (let [result (table/table {:headers ["Name" "Email"]
+                             :rows [["Alice" "alice@example.com"]]
+                             :widths {1 200}})
+        tbl (nth result 2)
+        [_ _ head body] tbl
+        [_ th0 th1] (second head)
+        [_ [_ td0 td1]] body]
+    (testing "only the sized column's cells carry a width"
+      (is (= {} (second th0)))
+      (is (re-find #"width: 200px" (get-in th1 [1 :style])))
+      (is (= [:td "Alice"] td0))
+      (is (re-find #"width: 200px" (get-in td1 [1 :style]))))))

@@ -52,3 +52,49 @@
 .table--bordered td {
   border: var(--border-0);
 }
+
+/* Resizing: a grip on a header's right edge (col-resize) */
+.table th:has(> .table-col-resize) {
+  position: relative;
+}
+
+.table-col-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--size-2);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.table-col-resize::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  right: 2px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .table th:hover > .table-col-resize::after {
+    background: var(--fg-2);
+  }
+
+  .table-col-resize:hover::after {
+    background: var(--accent);
+  }
+}
+
+.table-resizing .table-col-resize:active::after {
+  background: var(--accent);
+}
+
+.table-resizing,
+.table-resizing * {
+  cursor: col-resize;
+  user-select: none;
+}

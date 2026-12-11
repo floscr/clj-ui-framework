@@ -18,7 +18,11 @@
 
  :examples
  [{:title "Bordered, inside a card"
-   :code "(card/card {:class \"card-flush\"}\n  (table/table {:variant :bordered :headers [\"Key\" \"Value\"] :rows rows}))"}]
+   :code "(card/card {:class \"card-flush\"}\n  (table/table {:variant :bordered :headers [\"Key\" \"Value\"] :rows rows}))"}
+  {:title "Resizable columns"
+   :code "(table/table {:headers [\"Name\" \"Email\" \"Role\"] :rows rows\n              :widths @widths\n              :on-resize (fn [i w] (swap! widths assoc i w))})"}
+  {:title "A table you render yourself"
+   :code ";; every cell of the column gets the style, its header the grip\n[:th {:style (table/col-style w)} \"Links\"\n (table/col-resize {:on-resize (fn [w] (save-width! :links w))})]\n[:td {:style (table/col-style w)} cell]"}]
 
  :api
  [{:fn "table"
@@ -26,7 +30,17 @@
    :props [{:name :headers :type "vector" :doc "Column header cells (strings or hiccup)."}
            {:name :rows :type "vector of vectors" :doc "Each row is a vector of cell values (strings or hiccup)."}
            {:name :variant :type "nil | :striped | :bordered" :doc "Zebra rows, or a bordered rounded frame."}
+           {:name :widths :type "vector or {index width}" :doc "Column widths: a number of px, :content-width, or nil (laid out by the table)."}
+           {:name :on-resize :type "fn [index width]" :doc "Makes the columns resizable; the host keeps the widths and passes them back as :widths."}
            {:name :class :type "string"} {:name :attrs :type "map"}]}
+  {:fn "col-resize"
+   :doc "The grip on a header cell's right edge, last in the <th>: drag to resize the column, double-click to fit it to its content. Live while dragging (a style rule over the column's cells, no re-render)."
+   :props [{:name :on-resize :type "fn [width]" :doc "A number of px after a drag, :content-width after a double-click."}
+           {:name :title :type "string" :doc "Tooltip."}
+           {:name :class :type "string"}]}
+  {:fn "col-style" :doc "The inline style of every cell (th and td) of a sized column: a px width clips with an ellipsis, :content-width keeps the widest cell whole; nil for nil."}
+  {:fn "col-style-props" :doc "The same as [[property value] …]."}
+  {:fn "content-width?" :doc "True for :content-width or its string form (squint, JSON)."}
   {:fn "table-classes" :doc "Class string for {:variant}."}
   {:fn "table-class-list" :doc "Vector form."}]
 
@@ -34,7 +48,7 @@
  ["Real <table>, <thead> and <th> markup, so screen readers get column headers."
   "Put status in a badge with a word, never color alone."]
 
- :motion ["Row hover tint over --duration-fast."]
+ :motion ["Row hover tint over --duration-fast." "A dragged column follows the pointer without transition."]
 
  :responsive ["Wide tables scroll inside the wrapper, not the page. On phones consider a card-list per record instead."]
 
@@ -45,6 +59,9 @@
 
  :notes-for-ai
  ["Numbers that align in a column get class tabular-nums and right alignment."
-  "Headers are sentence case."]
+  "Headers are sentence case."
+  "Resizing needs one line per cell (white-space: nowrap) to mean anything; a px column ellipsizes plain text, wrap other content in an element with overflow hidden."
+  "Keep :content-width as a value, not the measured px: the column follows its content as rows change."
+  "The grip needs the browser targets; :clj renders none."]
 
  :related [:card :file-browser :pagination :badge]}
