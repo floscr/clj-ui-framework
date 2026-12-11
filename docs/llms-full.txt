@@ -7530,7 +7530,7 @@ The grip on a header cell's right edge, last in the <th>: drag to resize the col
 
 ### `col-move-attrs`
 
-Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the column tints and an accent line marks where it lands. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there.
+Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the column lifts out as a floating copy that follows the pointer, the others slide aside around an empty slot where it will land, and on release it settles there. Escape cancels; the table scrolls near its edges. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -7564,7 +7564,8 @@ Vector form.
 ## Motion
 
 - Row hover tint over --duration-fast.
-- A dragged column follows the pointer without transition.
+- A resized column follows the pointer without transition.
+- Moving a column: the other columns slide over --duration-fast, the lifted copy settles into its slot over --duration-fast.
 
 ## Responsive behavior
 

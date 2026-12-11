@@ -70,17 +70,68 @@
   user-select: none;
 }
 
-/* Moving: drag a header (col-move-attrs, mouse only). */
+/* Moving: drag a header (col-move-attrs, mouse only). The column lifts
+   out as .table-col-ghost; the others slide aside (transforms the runtime
+   writes per column), leaving an empty slot where it will land. */
 @media (hover: hover) {
   .table th[data-col-movable] {
     cursor: grab;
   }
 }
 
+.table-moving > * > tr > :not([colspan]) {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
 .table-moving,
-.table-moving * {
+.table-moving *,
+.table-col-dragging,
+.table-col-dragging * {
   cursor: grabbing !important;
   user-select: none;
+}
+
+.table-col-ghost {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg-1);
+  border: var(--border-1);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-floating);
+  opacity: 0.96;
+  transform: translateY(-2px);
+}
+
+.table-col-ghost.is-settling {
+  transition:
+    left var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+  transform: none;
+  box-shadow: none;
+}
+
+/* the copy is a one-column table with the original's classes */
+.table-col-ghost > table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.table-col-ghost th,
+.table-col-ghost td {
+  /* the copied cells' own sizing (an inline width, a fill rule) gives way
+     to the copy's width */
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-col-ghost .table-col-resize {
+  display: none;
 }
 
 .table-col-resize {

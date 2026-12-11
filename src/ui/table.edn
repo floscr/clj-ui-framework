@@ -40,7 +40,7 @@
            {:name :title :type "string" :doc "Tooltip."}
            {:name :class :type "string"}]}
   {:fn "col-move-attrs"
-   :doc "Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the column tints and an accent line marks where it lands. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there."
+   :doc "Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the column lifts out as a floating copy that follows the pointer, the others slide aside around an empty slot where it will land, and on release it settles there. Escape cancels; the table scrolls near its edges. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there."
    :props [{:name :on-move :type "fn [from to]" :doc "Positions among the movable headers."}]}
   {:fn "col-style" :doc "The inline style of every cell (th and td) of a sized column: a px width clips with an ellipsis, :content-width keeps the widest cell whole; nil for nil."}
   {:fn "col-style-props" :doc "The same as [[property value] …]."}
@@ -52,7 +52,7 @@
  ["Real <table>, <thead> and <th> markup, so screen readers get column headers."
   "Put status in a badge with a word, never color alone."]
 
- :motion ["Row hover tint over --duration-fast." "A dragged column follows the pointer without transition."]
+ :motion ["Row hover tint over --duration-fast." "A resized column follows the pointer without transition." "Moving a column: the other columns slide over --duration-fast, the lifted copy settles into its slot over --duration-fast."]
 
  :responsive ["Wide tables scroll inside the wrapper, not the page. On phones consider a card-list per record instead."
               "On touch screens (pointer: coarse) the resize grips always show, faint, with a 24px target; dragging one resizes, a swipe elsewhere still scrolls the table, two quick taps fit the column (phones don't fire dblclick reliably)."]

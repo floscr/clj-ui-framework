@@ -161,68 +161,167 @@
 #?(:cljs
    (defn- start-col-move!
      "Mouse-drag header `th` among its row's movable headers
-      ([data-col-movable]): the column is tinted and a line marks where it
-      would land (style rules, no re-render); on release `on-move` gets
-      (from to), positions among the movable headers. Starts after 4px, so
-      a click stays a click."
+      ([data-col-movable]). The column lifts out as a floating copy (its
+      header and the cells on screen) that follows the pointer; where it was
+      an empty slot stays, and the other columns slide aside so the slot is
+      always where it would land (transforms in a style rule, no
+      re-render). On release the copy settles into the slot and `on-move`
+      gets (from to), positions among the movable headers. Escape cancels;
+      near the scroller's edges the table scrolls. Starts after 4px, so a
+      click stays a click."
      [e th on-move]
      (when (and (= "mouse" (.-pointerType e)) (zero? (.-button e))
                 (not (.closest (.-target e) ".table-col-resize, input, button, a, label, select, textarea")))
-       (let [table   (.closest th "table")
-             cells   (fn [el] (str "[data-table-moving] > * > tr > :nth-child(" (inc (.-cellIndex el)) "):not([colspan])"))
-             movable (js/Array.from (.querySelectorAll (.-parentElement th) ":scope > [data-col-movable]"))
-             n       (.-length movable)
-             from    (.indexOf movable th)
-             start-x (.-clientX e)
-             started (atom false)
-             slot    (atom from)
-             sheet   (.createElement js/document "style")
-             ;; the slot the pointer is over: before the header whose
-             ;; middle it hasn't passed, n after the last
-             slot-at (fn [x]
-                       (or (some (fn [i]
-                                   (let [r (.getBoundingClientRect (aget movable i))]
-                                     (when (< x (+ (.-left r) (/ (.-width r) 2))) i)))
-                                 (range n))
-                           n))
-             draw!   (fn []
-                       (let [s     @slot
-                             edge  (if (< s n)
-                                     (str (cells (aget movable s)) " { box-shadow: inset 2px 0 0 var(--accent) !important; }")
-                                     (str (cells (aget movable (dec n))) " { box-shadow: inset -2px 0 0 var(--accent) !important; }"))
-                             noop? (or (= s from) (= s (inc from)))]
-                         (set! (.-textContent sheet)
-                               (str (cells th) " { background: var(--accent-subtle) !important; }"
-                                    (when-not noop? edge)))))
-             move    (fn [ev]
-                       (when (and (not @started) (> (js/Math.abs (- (.-clientX ev) start-x)) 4))
-                         (reset! started true)
-                         (.setAttribute table "data-table-moving" "")
-                         (.add (.-classList table) "table-moving")
-                         (.appendChild (.-head js/document) sheet))
-                       (when @started
-                         (reset! slot (slot-at (.-clientX ev)))
-                         (draw!)))
-             up      (atom nil)]
+       (let [table    (.closest th "table")
+             scroller (or (.closest table ".table-wrapper") (.-parentElement table))
+             sel      (fn [el] (str "[data-table-moving] > * > tr > :nth-child(" (inc (.-cellIndex el)) "):not([colspan])"))
+             movable  (js/Array.from (.querySelectorAll (.-parentElement th) ":scope > [data-col-movable]"))
+             n        (.-length movable)
+             from     (.indexOf movable th)
+             t-left   (fn [] (.-left (.getBoundingClientRect table)))
+             ;; the columns as laid out at the start, relative to the table
+             lefts    (.map movable (fn [h] (- (.-left (.getBoundingClientRect h)) (t-left))))
+             widths   (.map movable (fn [h] (.-width (.getBoundingClientRect h))))
+             w        (aget widths from)
+             start-x  (.-clientX e)
+             grab     (- start-x (.-left (.getBoundingClientRect th)))
+             started  (atom false)
+             settling (atom false)
+             to       (atom from)
+             sheet    (.createElement js/document "style")
+             ghost    (atom nil)
+             sum-w    (fn [a b] (reduce + 0 (map (fn [i] (aget widths i)) (range a b))))
+             ;; the slot's offset from the column's own place
+             slot-dx  (fn [t] (cond (> t from) (sum-w (inc from) (inc t))
+                                    (< t from) (- (sum-w t from))
+                                    :else 0))
+             ;; where it lands: past how many other columns' middles the
+             ;; pointer is
+             to-at    (fn [x]
+                        (let [rel (- x (t-left))]
+                          (count (filter (fn [i] (and (not= i from)
+                                                      (< (+ (aget lefts i) (/ (aget widths i) 2)) rel)))
+                                         (range n)))))
+             draw!    (fn []
+                        (let [t @to]
+                          (set! (.-textContent sheet)
+                                (apply str
+                                       (str (sel th) " { transform: translateX(" (slot-dx t) "px);"
+                                            " background: color-mix(in oklch, var(--bg-2) 70%, transparent) !important;"
+                                            " color: transparent !important; }"
+                                            (sel th) " > * { visibility: hidden; }")
+                                       (keep (fn [j]
+                                               (let [dx (cond (and (< from t) (< from j) (<= j t)) (- w)
+                                                              (and (> from t) (<= t j) (< j from)) w
+                                                              :else 0)]
+                                                 (when (and (not= j from) (not= dx 0))
+                                                   (str (sel (aget movable j)) " { transform: translateX(" dx "px); }"))))
+                                             (range n))))))
+             build-ghost
+             (fn []
+               ;; a one-column copy of the table: the same classes on the
+               ;; table, its rows and cells, so the app's styles still apply
+               ;; (a group row's spanning cell becomes an empty one)
+               (let [hr     (.getBoundingClientRect th)
+                     top    (.-top hr)
+                     bottom (min (.-bottom (.getBoundingClientRect table)) (.-innerHeight js/window))
+                     g      (.createElement js/document "div")
+                     t2     (.createElement js/document "table")
+                     head   (.createElement js/document "thead")
+                     body   (.createElement js/document "tbody")
+                     idx    (.-cellIndex th)]
+                 (set! (.-className g) "table-col-ghost")
+                 (set! (.-left (.-style g)) (str (.-left hr) "px"))
+                 (set! (.-top (.-style g)) (str top "px"))
+                 (set! (.-width (.-style g)) (str (.-width hr) "px"))
+                 (set! (.-height (.-style g)) (str (- bottom top) "px"))
+                 (set! (.-className t2) (.-className table))
+                 (.forEach (js/Array.from (.-rows table))
+                           (fn [row]
+                             (let [r (.getBoundingClientRect row)]
+                               (when (and (< (.-top r) bottom) (> (.-bottom r) (- top 1)))
+                                 (let [c   (aget (.-cells row) idx)
+                                       own (and c (= (.-cellIndex c) idx) (not (.hasAttribute c "colspan")))
+                                       tr  (.createElement js/document "tr")
+                                       cl  (if own
+                                             (.cloneNode c true)
+                                             (.createElement js/document (if (= "THEAD" (.-tagName (.-parentElement row))) "th" "td")))]
+                                   (set! (.-className tr) (.-className row))
+                                   (set! (.-height (.-style tr)) (str (.-height r) "px"))
+                                   (.appendChild tr cl)
+                                   (.appendChild (if (= "THEAD" (.-tagName (.-parentElement row))) head body) tr))))))
+                 (.appendChild t2 head)
+                 (.appendChild t2 body)
+                 (.appendChild g t2)
+                 (.appendChild (.-body js/document) g)
+                 g))
+             place!   (fn [x]
+                        (let [sr (.getBoundingClientRect scroller)
+                              l  (max (.-left sr) (min (- (.-right sr) w) (- x grab)))]
+                          (set! (.-left (.-style @ghost)) (str l "px"))))
+             autoscroll! (fn [x]
+                           (let [sr (.getBoundingClientRect scroller)]
+                             (cond (< x (+ (.-left sr) 40)) (set! (.-scrollLeft scroller) (- (.-scrollLeft scroller) 14))
+                                   (> x (- (.-right sr) 40)) (set! (.-scrollLeft scroller) (+ (.-scrollLeft scroller) 14)))))
+             listeners (atom nil)
+             finish!  (fn [commit?]
+                        (reset! settling true)
+                        (@listeners)
+                        (let [g @ghost
+                              t @to
+                              dest (+ (t-left) (aget lefts from) (slot-dx t))]
+                          (.add (.-classList g) "is-settling")
+                          (set! (.-left (.-style g)) (str dest "px"))
+                          (js/setTimeout
+                           (fn []
+                             (.remove g)
+                             (.remove sheet)
+                             (.removeAttribute table "data-table-moving")
+                             (.remove (.-classList table) "table-moving")
+                             (.remove (.-classList (.-documentElement js/document)) "table-col-dragging")
+                             (when (and commit? (not= t from)) (on-move from t)))
+                           160)))
+             move     (fn [ev]
+                        (when-not @settling
+                          (when (and (not @started) (> (js/Math.abs (- (.-clientX ev) start-x)) 4))
+                            (reset! started true)
+                            (reset! ghost (build-ghost))
+                            (.setAttribute table "data-table-moving" "")
+                            (.add (.-classList table) "table-moving")
+                            (.add (.-classList (.-documentElement js/document)) "table-col-dragging")
+                            (.appendChild (.-head js/document) sheet)
+                            (draw!))
+                          (when @started
+                            (autoscroll! (.-clientX ev))
+                            (place! (.-clientX ev))
+                            (let [t (to-at (.-clientX ev))]
+                              (when (not= t @to)
+                                (reset! to t)
+                                (draw!))))))
+             up       (fn [_]
+                        (if @started
+                          (do
+                            ;; the click ending the drag must not reach the header
+                            (let [swallow (fn [ev] (.stopPropagation ev) (.preventDefault ev))]
+                              (.addEventListener js/window "click" swallow #js {:capture true :once true})
+                              (js/setTimeout (fn [] (.removeEventListener js/window "click" swallow #js {:capture true})) 0))
+                            (finish! true))
+                          (@listeners)))
+             cancel   (fn [_]
+                        (if @started
+                          (do (reset! to from) (draw!) (finish! false))
+                          (@listeners)))
+             key      (fn [ev] (when (= "Escape" (.-key ev)) (.preventDefault ev) (cancel ev)))]
          (when (>= from 0)
-           (reset! up (fn [_]
-                        (.removeEventListener js/window "pointermove" move)
-                        (.removeEventListener js/window "pointerup" @up)
-                        (.removeEventListener js/window "pointercancel" @up)
-                        (when @started
-                          (.remove sheet)
-                          (.removeAttribute table "data-table-moving")
-                          (.remove (.-classList table) "table-moving")
-                          ;; the click ending the drag must not reach the header
-                          (let [swallow (fn [ev] (.stopPropagation ev) (.preventDefault ev))]
-                            (.addEventListener js/window "click" swallow #js {:capture true :once true})
-                            (js/setTimeout (fn [] (.removeEventListener js/window "click" swallow #js {:capture true})) 0))
-                          (let [s  @slot
-                                to (if (> s from) (dec s) s)]
-                            (when (not= to from) (on-move from to))))))
+           (reset! listeners (fn []
+                               (.removeEventListener js/window "pointermove" move)
+                               (.removeEventListener js/window "pointerup" up)
+                               (.removeEventListener js/window "pointercancel" cancel)
+                               (.removeEventListener js/window "keydown" key true)))
            (.addEventListener js/window "pointermove" move)
-           (.addEventListener js/window "pointerup" @up)
-           (.addEventListener js/window "pointercancel" @up))))))
+           (.addEventListener js/window "pointerup" up)
+           (.addEventListener js/window "pointercancel" cancel)
+           (.addEventListener js/window "keydown" key true))))))
 
 (defn col-move-attrs
   "Attributes that make a header cell movable: drag it with the mouse among
