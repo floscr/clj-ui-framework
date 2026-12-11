@@ -5,7 +5,7 @@
 - Type: Component (data, Collections)
 - Namespace: `ui.table`
 - Source: `src/ui/table.cljc`
-- Public fns: `table-class-list`, `table-classes`, `content-width?`, `col-style-props`, `col-style`, `col-resize`, `table`
+- Public fns: `table-class-list`, `table-classes`, `content-width?`, `col-style-props`, `col-style`, `col-resize`, `col-move-attrs`, `table`
 - Keywords: table, data table, rows, columns, records
 
 ## When to use
@@ -69,6 +69,7 @@ Renders <table> inside a .table-wrapper that scrolls horizontally when the colum
 | `:variant` | `nil \| :striped \| :bordered` | – | Zebra rows, or a bordered rounded frame. |
 | `:widths` | `vector or {index width}` | – | Column widths: a number of px, :content-width, or nil (laid out by the table). |
 | `:on-resize` | `fn [index width]` | – | Makes the columns resizable; the host keeps the widths and passes them back as :widths. |
+| `:on-move` | `fn [from to]` | – | Makes the columns movable by dragging a header (mouse); the host reorders headers and rows. |
 | `:class` | `string` | – |  |
 | `:attrs` | `map` | – |  |
 
@@ -81,6 +82,14 @@ The grip on a header cell's right edge, last in the <th>: drag to resize the col
 | `:on-resize` | `fn [width]` | – | A number of px after a drag, :content-width after a double-click. |
 | `:title` | `string` | – | Tooltip. |
 | `:class` | `string` | – |  |
+
+### `col-move-attrs`
+
+Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the column tints and an accent line marks where it lands. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `:on-move` | `fn [from to]` | – | Positions among the movable headers. |
 
 ### `col-style`
 
@@ -130,6 +139,8 @@ Vector form.
 - Resizing needs one line per cell (white-space: nowrap) to mean anything; a px column ellipsizes plain text, wrap other content in an element with overflow hidden.
 - Keep :content-width as a value, not the measured px: the column follows its content as rows change.
 - The grip needs the browser targets; :clj renders none.
+- A drag never makes a column narrower than its padding and one letter.
+- Resizable and movable headers have user-select: none.
 
 ## Related
 

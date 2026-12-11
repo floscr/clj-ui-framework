@@ -32,12 +32,16 @@
            {:name :variant :type "nil | :striped | :bordered" :doc "Zebra rows, or a bordered rounded frame."}
            {:name :widths :type "vector or {index width}" :doc "Column widths: a number of px, :content-width, or nil (laid out by the table)."}
            {:name :on-resize :type "fn [index width]" :doc "Makes the columns resizable; the host keeps the widths and passes them back as :widths."}
+           {:name :on-move :type "fn [from to]" :doc "Makes the columns movable by dragging a header (mouse); the host reorders headers and rows."}
            {:name :class :type "string"} {:name :attrs :type "map"}]}
   {:fn "col-resize"
    :doc "The grip on a header cell's right edge, last in the <th>: drag to resize the column, double-click (double-tap on touch) to fit it to its content. Live while dragging (a style rule over the column's cells, no re-render). It straddles the edge; hovering a header shows the grips on both its edges."
    :props [{:name :on-resize :type "fn [width]" :doc "A number of px after a drag, :content-width after a double-click."}
            {:name :title :type "string" :doc "Tooltip."}
            {:name :class :type "string"}]}
+  {:fn "col-move-attrs"
+   :doc "Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the column tints and an accent line marks where it lands. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there."
+   :props [{:name :on-move :type "fn [from to]" :doc "Positions among the movable headers."}]}
   {:fn "col-style" :doc "The inline style of every cell (th and td) of a sized column: a px width clips with an ellipsis, :content-width keeps the widest cell whole; nil for nil."}
   {:fn "col-style-props" :doc "The same as [[property value] …]."}
   {:fn "content-width?" :doc "True for :content-width or its string form (squint, JSON)."}
@@ -63,6 +67,8 @@
   "Headers are sentence case."
   "Resizing needs one line per cell (white-space: nowrap) to mean anything; a px column ellipsizes plain text, wrap other content in an element with overflow hidden."
   "Keep :content-width as a value, not the measured px: the column follows its content as rows change."
-  "The grip needs the browser targets; :clj renders none."]
+  "The grip needs the browser targets; :clj renders none."
+  "A drag never makes a column narrower than its padding and one letter."
+  "Resizable and movable headers have user-select: none."]
 
  :related [:card :file-browser :pagination :badge]}

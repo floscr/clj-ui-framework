@@ -43,6 +43,12 @@
     (is (table/content-width? "content-width"))
     (is (not (table/content-width? 120)))))
 
+(deftest col-move-attrs-test
+  (is (= {:data-col-movable "true"} (table/col-move-attrs {:on-move (fn [_ _])})))
+  (testing "table/table marks every header movable with :on-move"
+    (let [[_ _ [_ _ [_ head]]] (table/table {:headers ["A" "B"] :rows [] :on-move (fn [_ _])})]
+      (is (= [:th {:data-col-movable "true"} "A"] (second head))))))
+
 (deftest table-widths-test
   (let [result (table/table {:headers ["Name" "Email"]
                              :rows [["Alice" "alice@example.com"]]

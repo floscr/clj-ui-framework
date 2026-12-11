@@ -81,20 +81,26 @@
            n         (inc (.-cellIndex th))
            start-x   (.-clientX e)
            start-w   (js/Math.round (.-width (.getBoundingClientRect th)))
+           ;; never narrower than the padding and one letter: below that
+           ;; the column has no room left and looks gone
+           min-w     (let [cs (js/getComputedStyle th)]
+                       (js/Math.ceil (+ (js/parseFloat (.-paddingLeft cs))
+                                        (js/parseFloat (.-paddingRight cs))
+                                        (js/parseFloat (.-fontSize cs)))))
            width     (atom start-w)
            sheet     (.createElement js/document "style")
            apply!    (fn [w]
                        (let [px (str w "px !important")]
-                         ;; the header keeps overflow visible: its grip
-                         ;; straddles the edge
+                         ;; the header's overflow stays the stylesheet's
+                         ;; (a clip its grip reaches past)
                          (set! (.-textContent sheet)
                                (str "[data-table-resizing] > * > tr > :nth-child(" n "):not([colspan]) {"
                                     " width: " px "; min-width: " px "; max-width: " px ";"
-                                    " box-sizing: border-box !important; }"
+                                    " box-sizing: border-box !important; text-overflow: ellipsis !important; }"
                                     " [data-table-resizing] > * > tr > td:nth-child(" n "):not([colspan]) {"
                                     " overflow: hidden !important; text-overflow: ellipsis !important; }"))))
            move      (fn [ev]
-                       (reset! width (max 40 (js/Math.round (+ start-w (- (.-clientX ev) start-x)))))
+                       (reset! width (max min-w (js/Math.round (+ start-w (- (.-clientX ev) start-x)))))
                        (apply! @width))
            draggable (.getAttribute th "draggable")
            up        (atom nil)]
@@ -152,6 +158,88 @@
                        :on {:pointerdown down :dblclick fit :click stop}}]
        :clj    nil)))
 
+#?(:cljs
+   (defn- start-col-move!
+     "Mouse-drag header `th` among its row's movable headers
+      ([data-col-movable]): the column is tinted and a line marks where it
+      would land (style rules, no re-render); on release `on-move` gets
+      (from to), positions among the movable headers. Starts after 4px, so
+      a click stays a click."
+     [e th on-move]
+     (when (and (= "mouse" (.-pointerType e)) (zero? (.-button e))
+                (not (.closest (.-target e) ".table-col-resize, input, button, a, label, select, textarea")))
+       (let [table   (.closest th "table")
+             cells   (fn [el] (str "[data-table-moving] > * > tr > :nth-child(" (inc (.-cellIndex el)) "):not([colspan])"))
+             movable (js/Array.from (.querySelectorAll (.-parentElement th) ":scope > [data-col-movable]"))
+             n       (.-length movable)
+             from    (.indexOf movable th)
+             start-x (.-clientX e)
+             started (atom false)
+             slot    (atom from)
+             sheet   (.createElement js/document "style")
+             ;; the slot the pointer is over: before the header whose
+             ;; middle it hasn't passed, n after the last
+             slot-at (fn [x]
+                       (or (some (fn [i]
+                                   (let [r (.getBoundingClientRect (aget movable i))]
+                                     (when (< x (+ (.-left r) (/ (.-width r) 2))) i)))
+                                 (range n))
+                           n))
+             draw!   (fn []
+                       (let [s     @slot
+                             edge  (if (< s n)
+                                     (str (cells (aget movable s)) " { box-shadow: inset 2px 0 0 var(--accent) !important; }")
+                                     (str (cells (aget movable (dec n))) " { box-shadow: inset -2px 0 0 var(--accent) !important; }"))
+                             noop? (or (= s from) (= s (inc from)))]
+                         (set! (.-textContent sheet)
+                               (str (cells th) " { background: var(--accent-subtle) !important; }"
+                                    (when-not noop? edge)))))
+             move    (fn [ev]
+                       (when (and (not @started) (> (js/Math.abs (- (.-clientX ev) start-x)) 4))
+                         (reset! started true)
+                         (.setAttribute table "data-table-moving" "")
+                         (.add (.-classList table) "table-moving")
+                         (.appendChild (.-head js/document) sheet))
+                       (when @started
+                         (reset! slot (slot-at (.-clientX ev)))
+                         (draw!)))
+             up      (atom nil)]
+         (when (>= from 0)
+           (reset! up (fn [_]
+                        (.removeEventListener js/window "pointermove" move)
+                        (.removeEventListener js/window "pointerup" @up)
+                        (.removeEventListener js/window "pointercancel" @up)
+                        (when @started
+                          (.remove sheet)
+                          (.removeAttribute table "data-table-moving")
+                          (.remove (.-classList table) "table-moving")
+                          ;; the click ending the drag must not reach the header
+                          (let [swallow (fn [ev] (.stopPropagation ev) (.preventDefault ev))]
+                            (.addEventListener js/window "click" swallow #js {:capture true :once true})
+                            (js/setTimeout (fn [] (.removeEventListener js/window "click" swallow #js {:capture true})) 0))
+                          (let [s  @slot
+                                to (if (> s from) (dec s) s)]
+                            (when (not= to from) (on-move from to))))))
+           (.addEventListener js/window "pointermove" move)
+           (.addEventListener js/window "pointerup" @up)
+           (.addEventListener js/window "pointercancel" @up))))))
+
+(defn col-move-attrs
+  "Attributes that make a header cell movable: drag it with the mouse among
+   the row's other movable headers, `on-move` gets (from to), their
+   positions among the movable headers (the host reorders its columns).
+   Merge them into the <th>'s attributes; headers without them (a leading
+   select column, a trailing menu column) stay put. Touch has no drag here
+   (a long press is the platform's menu): offer Move left / right there.
+
+   Props:
+     :on-move - (fn [from to])"
+  [{:keys [on-move]}]
+  (let [down (fn [e] #?(:cljs (start-col-move! e (.-currentTarget e) on-move) :clj nil))]
+    #?(:squint {:data-col-movable "true" :on-pointerdown down}
+       :cljs   {:data-col-movable "true" :on {:pointerdown down}}
+       :clj    {:data-col-movable "true"})))
+
 (defn- width-at
   "The width of column `i` in `widths` (a vector, or a map by index)."
   [widths i]
@@ -169,12 +257,16 @@
      :on-resize - (fn [index width]) makes the columns resizable: a grip on
                   each header's right edge, dragged (px) or double-clicked
                   (:content-width). The host keeps the widths
+     :on-move   - (fn [from to]) makes the columns movable by dragging a
+                  header (mouse); the host reorders :headers and :rows
      :class     - additional CSS classes
      :attrs     - additional HTML attributes"
-  [{:keys [headers rows variant widths on-resize class attrs] :as _props}]
+  [{:keys [headers rows variant widths on-resize on-move class attrs] :as _props}]
   (let [th-cell (fn [i h]
                   (let [st (col-style (width-at widths i))]
-                    (cond-> [:th (if st {:style st} {}) h]
+                    (cond-> [:th (merge (if st {:style st} {})
+                                        (when on-move (col-move-attrs {:on-move on-move})))
+                             h]
                       on-resize (conj (col-resize {:on-resize (fn [w] (on-resize i w))})))))
         td-cell (fn [i cell]
                   (if-let [st (col-style (width-at widths i))]

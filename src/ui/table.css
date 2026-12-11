@@ -55,11 +55,32 @@
 
 /* Resizing: a grip on a header's right edge (col-resize). It straddles
    the edge (half over the next header), so it needn't be hit to the
-   pixel; its line sits on the edge. The header stays overflow visible
-   even when a sized column's style clips its cells. */
+   pixel; its line sits on the edge. The header clips its label (with an
+   ellipsis in a sized column) but lets the grip reach past its edge. */
 .table th:has(> .table-col-resize) {
   position: relative;
-  overflow: visible !important;
+  overflow: clip !important;
+  overflow-clip-margin: var(--size-3);
+}
+
+/* A header you drag (resize, move) isn't text to select. */
+.table th:has(> .table-col-resize),
+.table th[data-col-movable] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Moving: drag a header (col-move-attrs, mouse only). */
+@media (hover: hover) {
+  .table th[data-col-movable] {
+    cursor: grab;
+  }
+}
+
+.table-moving,
+.table-moving * {
+  cursor: grabbing !important;
+  user-select: none;
 }
 
 .table-col-resize {
