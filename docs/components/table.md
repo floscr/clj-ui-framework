@@ -74,7 +74,7 @@ Renders <table> inside a .table-wrapper that scrolls horizontally when the colum
 
 ### `col-resize`
 
-The grip on a header cell's right edge, last in the <th>: drag to resize the column, double-click to fit it to its content. Live while dragging (a style rule over the column's cells, no re-render).
+The grip on a header cell's right edge, last in the <th>: drag to resize the column, double-click (double-tap on touch) to fit it to its content. Live while dragging (a style rule over the column's cells, no re-render). It straddles the edge; hovering a header shows the grips on both its edges.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -115,6 +115,7 @@ Vector form.
 ## Responsive behavior
 
 - Wide tables scroll inside the wrapper, not the page. On phones consider a card-list per record instead.
+- On touch screens (pointer: coarse) the resize grips always show, faint, with a 24px target; dragging one resizes, a swipe elsewhere still scrolls the table, two quick taps fit the column (phones don't fire dblclick reliably).
 
 ## Targets
 

@@ -50,14 +50,34 @@
 
 ;; Squint matches :cljs too, so this one body serves both browser targets.
 #?(:cljs
+   (def ^:private last-tap
+     "The last touch / pen tap on a grip, {:grip el :t ms}: a second one on
+      the same grip soon after is a double tap. Browsers on phones don't
+      fire dblclick reliably (iOS mostly not at all)."
+     (atom nil)))
+
+#?(:cljs
+   (defn- double-tap?
+     "Record a tap on `grip`; true when it is the second within 350ms."
+     [grip]
+     (let [now (js/Date.now)
+           {g :grip t :t} @last-tap]
+       (if (and (= g grip) (< (- now t) 350))
+         (do (reset! last-tap nil) true)
+         (do (reset! last-tap {:grip grip :t now}) false)))))
+
+#?(:cljs
    (defn- start-col-resize!
      "Drag the right edge of header `th`: its column follows the pointer (a
       style rule over the column's cells, so nothing re-renders), and
-      `on-resize` gets the final width in px on release."
+      `on-resize` gets the final width in px on release. Two taps on the
+      grip (touch, pen) fit the column like a double-click."
      [e th on-resize]
      (.preventDefault e)
      (.stopPropagation e)
-     (let [table     (.closest th "table")
+     (let [grip      (.-currentTarget e)
+           tap?      (not= "mouse" (.-pointerType e))
+           table     (.closest th "table")
            n         (inc (.-cellIndex th))
            start-x   (.-clientX e)
            start-w   (js/Math.round (.-width (.getBoundingClientRect th)))
@@ -65,11 +85,14 @@
            sheet     (.createElement js/document "style")
            apply!    (fn [w]
                        (let [px (str w "px !important")]
+                         ;; the header keeps overflow visible: its grip
+                         ;; straddles the edge
                          (set! (.-textContent sheet)
                                (str "[data-table-resizing] > * > tr > :nth-child(" n "):not([colspan]) {"
                                     " width: " px "; min-width: " px "; max-width: " px ";"
-                                    " box-sizing: border-box !important; overflow: hidden !important;"
-                                    " text-overflow: ellipsis !important; }"))))
+                                    " box-sizing: border-box !important; }"
+                                    " [data-table-resizing] > * > tr > td:nth-child(" n "):not([colspan]) {"
+                                    " overflow: hidden !important; text-overflow: ellipsis !important; }"))))
            move      (fn [ev]
                        (reset! width (max 40 (js/Math.round (+ start-w (- (.-clientX ev) start-x)))))
                        (apply! @width))
@@ -89,6 +112,8 @@
                     (.removeAttribute table "data-table-resizing")
                     (.remove (.-classList table) "table-resizing")
                     (when draggable (.setAttribute th "draggable" draggable))
+                    (when (and tap? (= @width start-w) (double-tap? grip))
+                      (on-resize #?(:squint "content-width" :cljs :content-width)))
                     (when (not= @width start-w)
                       ;; The click ending the drag must not reach the header.
                       (let [swallow (fn [ev] (.stopPropagation ev) (.preventDefault ev))]
@@ -101,8 +126,10 @@
 
 (defn col-resize
   "The grip on a header cell's right edge: drag it to resize the column
-   (`on-resize` gets the width in px), double-click it to fit the column to
-   its content (`on-resize` gets :content-width). Put it last in the <th>.
+   (`on-resize` gets the width in px), double-click (double-tap on touch)
+   it to fit the column to its content (`on-resize` gets :content-width).
+   Put it last in the <th>. It straddles the edge, and hovering a header
+   shows both of its edges' grips; on touch screens they always show.
 
    Props:
      :on-resize - (fn [width]) a number of px or :content-width

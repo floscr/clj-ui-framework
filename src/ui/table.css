@@ -53,19 +53,30 @@
   border: var(--border-0);
 }
 
-/* Resizing: a grip on a header's right edge (col-resize) */
+/* Resizing: a grip on a header's right edge (col-resize). It straddles
+   the edge (half over the next header), so it needn't be hit to the
+   pixel; its line sits on the edge. The header stays overflow visible
+   even when a sized column's style clips its cells. */
 .table th:has(> .table-col-resize) {
   position: relative;
+  overflow: visible !important;
 }
 
 .table-col-resize {
+  --grip-w: var(--size-3);
   position: absolute;
+  z-index: 1;
   top: 0;
-  right: 0;
+  right: calc(var(--grip-w) / -2);
   bottom: 0;
-  width: var(--size-2);
+  width: var(--grip-w);
   cursor: col-resize;
   touch-action: none;
+}
+
+/* the last header's grip stays inside the table (no sideways scroll) */
+.table th:last-child > .table-col-resize {
+  right: 0;
 }
 
 .table-col-resize::after {
@@ -73,19 +84,39 @@
   position: absolute;
   top: 25%;
   bottom: 25%;
-  right: 2px;
+  left: calc(50% - 1px);
   width: 2px;
   border-radius: 1px;
   background: transparent;
 }
 
+.table th:last-child > .table-col-resize::after {
+  left: auto;
+  right: 2px;
+}
+
+/* Hovering a header shows the grips on both its edges: its own and the
+   one of the header before it. */
 @media (hover: hover) {
-  .table th:hover > .table-col-resize::after {
+  .table th:hover > .table-col-resize::after,
+  .table th:has(+ th:hover) > .table-col-resize::after {
     background: var(--fg-2);
   }
 
-  .table-col-resize:hover::after {
+  .table th > .table-col-resize:hover::after {
     background: var(--accent);
+  }
+}
+
+/* Touch: no hover, so the grips always show, faint, with a finger-sized
+   target; two taps fit the column (start-col-resize!). */
+@media (pointer: coarse) {
+  .table-col-resize {
+    --grip-w: var(--size-6);
+  }
+
+  .table-col-resize::after {
+    background: color-mix(in oklch, var(--fg-2) 45%, transparent);
   }
 }
 
