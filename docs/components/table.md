@@ -85,7 +85,7 @@ The grip on a header cell's right edge, last in the <th>: drag to resize the col
 
 ### `col-move-attrs`
 
-Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the header lifts out as a floating copy that follows the pointer, the other headers slide aside around an empty slot where it will land (the body stays still), and on release it settles there and the host reorders. Escape cancels; the table scrolls near its edges. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there.
+Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the header lifts out as a floating chip with its label (the header's height and font, at most 240px wide) that follows the pointer, the other headers slide aside around an empty slot where it will land (the body stays still), and on release it settles there and the host reorders. Escape cancels; the table scrolls near its edges. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

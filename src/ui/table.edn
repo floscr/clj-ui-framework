@@ -40,7 +40,7 @@
            {:name :title :type "string" :doc "Tooltip."}
            {:name :class :type "string"}]}
   {:fn "col-move-attrs"
-   :doc "Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the header lifts out as a floating copy that follows the pointer, the other headers slide aside around an empty slot where it will land (the body stays still), and on release it settles there and the host reorders. Escape cancels; the table scrolls near its edges. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there."
+   :doc "Attributes for a <th> that can be dragged (mouse) among the row's other movable headers: the header lifts out as a floating chip with its label (the header's height and font, at most 240px wide) that follows the pointer, the other headers slide aside around an empty slot where it will land (the body stays still), and on release it settles there and the host reorders. Escape cancels; the table scrolls near its edges. Headers without them stay put. Touch has no drag (a long press is the menu); offer Move left / right there."
    :props [{:name :on-move :type "fn [from to]" :doc "Positions among the movable headers."}]}
   {:fn "col-style" :doc "The inline style of every cell (th and td) of a sized column: a px width clips with an ellipsis, :content-width keeps the widest cell whole; nil for nil."}
   {:fn "col-style-props" :doc "The same as [[property value] …]."}
