@@ -615,6 +615,13 @@ Semantic + scale tokens in `src/theme/tokens.edn`:
 - **Semantic**: `accent`, `danger`, `success`, `warning` + `fg-on-*` for
   contrast text. `accent-strong` (hover/pressed accent), `accent-subtle`
   (translucent accent tint behind selected rows, active nav, accent icons)
+- **Accent fills**: `accent-fill` + `fg-on-accent-fill` for a filled
+  surface under text (loud button, user chat bubble, today/selected/active
+  pills), `accent-fill-strong` on hover (deeper, never paler). It is
+  `accent-600` in both modes, so white text passes 4.5:1. `--accent` itself
+  is `accent-400` in dark, light enough for links and icons but not for a
+  fill under white text: never pair `background: var(--accent)` with text.
+  A parametric theme's `:bubble` palette color sets the fill.
 - **Controls**: `control-track`, `control-thumb` (switches, sliders)
 - **Chart series**: `series-1..4`
 - **Borders**: `border-subtle` (dividers inside a surface), `border-0`
@@ -669,7 +676,9 @@ Theme-independent, emitted into `:root` only. Override via `build-css {:static {
 `<html data-accent="blue">` swaps the accent without rebuilding CSS. Purple
 is the default; `neutral`, `blue`, `teal`, `green`, `amber`, `orange`,
 `red`, `pink` are generated. `{:scale :blue}` remaps `--accent-50..950` onto
-another scale; `{:tokens {..} :dark {..}}` overrides semantic tokens
+another scale, plus `:fill 700` (or another step) when that scale's 600 is
+too light under white text (teal, green, orange, amber); `{:tokens {..}
+:dark {..}}` overrides semantic tokens
 directly (`neutral` flips `fg-on-accent` with the theme). Spend the accent
 with intent: active nav, selected row, progress, one emphasized data series.
 Status colors (`danger`, `success`, `warning`) mean status, always with a label.

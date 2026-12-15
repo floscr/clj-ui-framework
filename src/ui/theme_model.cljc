@@ -239,9 +239,9 @@
                                 mixed toward the page
      :surface :border           cards and panels (bg-1), lines (border-1)
      :sidebar                   the app's side panel (consumers that have one)
-     :bubble                    a filled surface under white text, e.g. chat
-                                bubbles (consumers that have one; else
-                                accent-600)
+     :bubble                    a filled surface under white text: chat
+                                bubbles, loud buttons, active pills
+                                (accent-fill; else accent-600)
      :accent                    accent / accent-strong / fg-on-accent
      :success :warning :danger  the status tokens
      :keyword :string :fn :number :symbol :comment
@@ -256,7 +256,9 @@
 (def themable-tokens
   "The semantic tokens `mode-tokens` may set, in theme.css's names."
   ["bg-0" "bg-1" "bg-2" "border-0" "border-1" "border-2" "fg-0" "fg-1" "fg-2"
-   "accent" "accent-strong" "fg-on-accent" "success" "warning" "danger"])
+   "accent" "accent-strong" "fg-on-accent"
+   "accent-fill" "accent-fill-strong" "fg-on-accent-fill"
+   "success" "warning" "danger"])
 
 (defn palette-color
   "Palette color `k` of `mode`, nil when the theme leaves it derived."
@@ -369,7 +371,7 @@
 
 (defn- palette-tokens
   "The tokens `palette` (one mode's map) sets exactly, over a page `page`."
-  [page {:keys [fg fg-muted fg-subtle surface border accent success warning danger]}]
+  [page {:keys [fg fg-muted fg-subtle surface border accent bubble success warning danger]}]
   (let [dark? (< (first (color->oklch page)) 0.5)]
     (cond-> {}
       fg        (assoc "fg-0" fg
@@ -383,6 +385,10 @@
       accent    (assoc "accent" accent
                        "accent-strong" (shift accent (if dark? 0.07 -0.07))
                        "fg-on-accent" (contrast-text accent))
+      ;; Without one the fill stays accent-600 of the theme's accent scale.
+      bubble    (assoc "accent-fill" bubble
+                       "accent-fill-strong" (shift bubble -0.055)
+                       "fg-on-accent-fill" (contrast-text bubble))
       success   (assoc "success" success)
       warning   (assoc "warning" warning)
       danger    (assoc "danger" danger))))

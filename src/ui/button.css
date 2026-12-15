@@ -54,12 +54,12 @@
 }
 
 .btn-primary.btn-loud {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
   border-color: transparent;
 }
 .btn-primary.btn-loud:hover:not(:disabled) {
-  background: var(--accent-strong);
+  background: var(--accent-fill-strong);
   opacity: 1;
 }
 

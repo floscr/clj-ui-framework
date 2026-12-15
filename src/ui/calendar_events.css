@@ -46,8 +46,8 @@
 }
 
 .cal-event-day.cal-day-today .cal-day-number {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
   font-weight: 500;
 }
 
@@ -113,8 +113,8 @@
 
 /* Today: filled accent circle */
 .cal-event-day-dots.cal-day-today .cal-day-number {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
   font-weight: 500;
 }
 
@@ -130,8 +130,8 @@
 }
 
 .cal-event-day-dots.cal-day-today.cal-day-selected .cal-day-number {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
 }
 
 .cal-event-day-dots.cal-day-outside .cal-day-number {
@@ -782,8 +782,8 @@
 }
 
 .cal-month-full .cal-event-day.cal-day-today .cal-day-number {
-  background: var(--accent-500);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
   font-weight: 500;
 }
 
@@ -893,8 +893,8 @@
 }
 
 .cal-ticker-today .cal-ticker-day-num {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
   font-weight: 500;
 }
 
@@ -908,8 +908,8 @@
 }
 
 .cal-ticker-today.cal-ticker-selected .cal-ticker-day-num {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
 }
 
 .cal-ticker-dots {

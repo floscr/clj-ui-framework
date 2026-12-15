@@ -65,8 +65,8 @@
   height: var(--size-8);
   flex-shrink: 0;
   border-radius: var(--radius-control);
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
   font-weight: 500;
   font-size: var(--font-sm);
 }

@@ -29,8 +29,8 @@
 
 .pagination-item--active a,
 .pagination-item--active span {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
 }
 
 .pagination-item--disabled a,

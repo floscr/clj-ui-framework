@@ -199,17 +199,25 @@
                      :accent-strong "var(--gray-950)"
                      :accent-subtle "color-mix(in oklch, var(--gray-900) 8%, transparent)"
                      :fg-on-accent  "var(--gray-50)"
+                     :accent-fill        "var(--gray-900)"
+                     :accent-fill-strong "var(--gray-950)"
+                     :fg-on-accent-fill  "var(--gray-50)"
                      :series-1      "var(--gray-700)"}
             :dark   {:accent        "var(--gray-100)"
                      :accent-strong "var(--gray-50)"
                      :accent-subtle "color-mix(in oklch, var(--gray-100) 12%, transparent)"
                      :fg-on-accent  "var(--gray-950)"
+                     :accent-fill        "var(--gray-100)"
+                     :accent-fill-strong "var(--gray-50)"
+                     :fg-on-accent-fill  "var(--gray-950)"
                      :series-1      "var(--gray-300)"}}
+  ;; :fill — the scale step under white text (default 600). Light hues
+  ;; need a deeper one to keep 4.5:1.
   :blue   {:scale :blue}
-  :teal   {:scale :teal}
-  :green  {:scale :success}
-  :amber  {:scale :warning}
-  :orange {:scale :orange}
+  :teal   {:scale :teal :fill 700}
+  :green  {:scale :success :fill 700}
+  :amber  {:scale :warning :fill 800}
+  :orange {:scale :orange :fill 700}
   :red    {:scale :danger}
   :pink   {:scale :pink}}
 
@@ -228,6 +236,12 @@
   :accent-strong "var(--accent-600)"
   :accent-subtle "color-mix(in oklch, var(--accent) 12%, transparent)"
   :fg-on-accent "#ffffff"
+  ;; Filled accent surfaces under text (loud buttons, chat bubbles, today
+  ;; and active pills): a deep step that keeps white text readable in both
+  ;; modes, while --accent stays light enough for links and icons in dark.
+  :accent-fill "var(--accent-600)"
+  :accent-fill-strong "var(--accent-700)"
+  :fg-on-accent-fill "#ffffff"
   :danger    "var(--danger-500)"
   :danger-strong "var(--danger-600)"
   :fg-on-danger "#ffffff"
@@ -282,6 +296,9 @@
    :accent-strong "var(--accent-300)"
    :accent-subtle "color-mix(in oklch, var(--accent) 16%, transparent)"
    :fg-on-accent "#ffffff"
+   :accent-fill "var(--accent-600)"
+   :accent-fill-strong "var(--accent-700)"
+   :fg-on-accent-fill "#ffffff"
    :danger    "var(--danger-400)"
    :danger-strong "var(--danger-300)"
    :fg-on-danger "#ffffff"

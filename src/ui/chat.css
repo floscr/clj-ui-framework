@@ -15,8 +15,8 @@
 
 .chat-bubble-user {
   align-self: flex-end;
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
 }
 
 .chat-bubble-assistant {

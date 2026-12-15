@@ -111,20 +111,19 @@
 
 /* Selected day */
 .cal-day-selected {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
   font-weight: 500;
 }
 
 .cal-day-selected:hover:not(:disabled) {
-  background: var(--accent);
-  filter: brightness(1.1);
+  background: var(--accent-fill-strong);
 }
 
 /* Today + Selected */
 .cal-day-today.cal-day-selected {
-  background: var(--accent);
-  color: var(--fg-on-accent);
+  background: var(--accent-fill);
+  color: var(--fg-on-accent-fill);
 }
 
 /* Disabled */

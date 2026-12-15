@@ -157,23 +157,38 @@
   [block]
   (str/replace block #"(?m)^  " "    "))
 
+(defn- accent-token-blocks
+  "`tokens` (light) and `dark` on `sel`, matching the specificity of the
+   theme blocks they override (the auto-dark one is :root:not(..))."
+  [sel tokens dark]
+  (str sel " {\n" (tokens->css-block tokens) "\n}\n\n"
+       sel "[data-theme=\"dark\"] {\n" (tokens->css-block dark) "\n}\n\n"
+       "@media (prefers-color-scheme: dark) {\n"
+       "  " sel ":not([data-theme=\"light\"]) {\n"
+       (indent-block (tokens->css-block dark))
+       "\n  }\n}"))
+
 (defn generate-accent
   "CSS for one [data-accent=\"name\"] variant.
    {:scale :blue}            — remaps --accent-<step> onto the named scale
+   {:scale :teal :fill 700}  — and fills (--accent-fill) with that step and
+                               the next one on hover, for light hues whose
+                               600 is too pale under white text
    {:tokens {..} :dark {..}} — overrides semantic tokens (light + dark)."
-  [accent-name {:keys [scale tokens dark]} color-scales]
+  [accent-name {:keys [scale fill tokens dark]} color-scales]
   (let [sel (str "[data-accent=\"" (name accent-name) "\"]")]
     (if scale
-      (let [steps (map first (get-in color-scales [scale :steps]))]
-        (str sel " {\n"
-             (str/join "\n" (map #(str "  --accent-" % ": var(--" (name scale) "-" % ");") steps))
-             "\n}"))
-      (str sel " {\n" (tokens->css-block tokens) "\n}\n\n"
-           sel "[data-theme=\"dark\"] {\n" (tokens->css-block dark) "\n}\n\n"
-           "@media (prefers-color-scheme: dark) {\n"
-           "  " sel ":not([data-theme=\"light\"]) {\n"
-           (indent-block (tokens->css-block dark))
-           "\n  }\n}"))))
+      (let [steps (map first (get-in color-scales [scale :steps]))
+            remap (str sel " {\n"
+                       (str/join "\n" (map #(str "  --accent-" % ": var(--" (name scale) "-" % ");") steps))
+                       "\n}")]
+        (if-not fill
+          remap
+          (let [strong    (or (second (drop-while #(not= fill %) steps)) fill)
+                fill-toks {:accent-fill        (str "var(--accent-" fill ")")
+                           :accent-fill-strong (str "var(--accent-" strong ")")}]
+            (str remap "\n\n" (accent-token-blocks sel fill-toks fill-toks)))))
+      (accent-token-blocks sel tokens dark))))
 
 (defn generate-accents
   "CSS blocks for every entry in :accents."

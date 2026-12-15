@@ -49,8 +49,18 @@
     (is (some? (dark "accent-strong")))
     (is (not= "#ffffff" (dark "fg-on-accent")) "a light accent takes dark text")
     (is (= "#504945" (dark "border-1")))
+    (is (nil? (dark "accent-fill")) "no bubble: the fill stays accent-600")
     (is (nil? (light "accent")) "the other mode stays derived")
     (is (= "#fabd2f" (get (model/css-vars p) "--theme-accent-dark")))))
+
+(deftest bubble-is-the-accent-fill
+  (let [dark (:dark (model/mode-tokens {:dark {:accent "#cba6f7" :bubble "#6a3fd0"}}))]
+    (is (= "#6a3fd0" (dark "accent-fill")))
+    (is (< (first (model/color->oklch (dark "accent-fill-strong")))
+           (first (model/color->oklch "#6a3fd0")))
+        "hover goes deeper, not paler")
+    (is (= "#ffffff" (dark "fg-on-accent-fill")))
+    (is (not= "#ffffff" (dark "fg-on-accent")) "text on the pastel accent itself stays dark")))
 
 (deftest fonts
   (is (= ["JetBrains Mono" "IBM Plex Mono" "monospace"]
