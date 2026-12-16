@@ -241,7 +241,7 @@
   :bg-2      "#f2f2f0"
   :fg-0      "#17161b"
   :fg-1      "#55545c"
-  :fg-2      "#85848c"
+  :fg-2      "#6d6c74"
   ;; Elevation, as colors (borders here are the color alone): what lies
   ;; below the page and what stands on it.
   ;;   frame    the gutter a shell's sidebar and panel lie on; -active a card
@@ -331,7 +331,7 @@
    :bg-2      "#24232a"
    :fg-0      "#fafafa"
    :fg-1      "#b5b4bc"
-   :fg-2      "#77767f"
+   :fg-2      "#908f98"
    :frame        "#060608"
    :frame-active "#1d1a21"
    :frame-line   "#201f25"

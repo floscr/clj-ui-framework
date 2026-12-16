@@ -345,8 +345,8 @@
   "[lightness chroma-share] of each text token on a dark or a light page:
    theme.css's gray step lightness (contrast kept) and a share of the page
    color's chroma."
-  {:on-dark  {"fg-0" [0.985 0.15] "fg-1" [0.773 0.35] "fg-2" [0.57 0.5]}
-   :on-light {"fg-0" [0.204 0.15] "fg-1" [0.45 0.35] "fg-2" [0.617 0.5]}})
+  {:on-dark  {"fg-0" [0.985 0.15] "fg-1" [0.773 0.35] "fg-2" [0.655 0.5]}
+   :on-light {"fg-0" [0.204 0.15] "fg-1" [0.45 0.35] "fg-2" [0.535 0.5]}})
 
 (defn page-color
   "The page color of `mode` (:light / :dark)."

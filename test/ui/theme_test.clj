@@ -227,3 +227,23 @@
                                      (get-in data [:scales :color]))]
         (is (= 3 (count (re-seq #"--accent-fill: var\(--accent-700\)" css))))
         (is (str/includes? css "--accent-fill-strong: var(--accent-800)"))))))
+
+(defn- hex-luminance [hex]
+  (let [c (fn [i] (let [v (/ (Integer/parseInt (subs hex i (+ i 2)) 16) 255.0)]
+                    (if (<= v 0.04045) (/ v 12.92) (Math/pow (/ (+ v 0.055) 1.055) 2.4))))]
+    (+ (* 0.2126 (c 1)) (* 0.7152 (c 3)) (* 0.0722 (c 5)))))
+
+(defn- hex-contrast [a b]
+  (let [[x y] (sort > [(hex-luminance a) (hex-luminance b)])]
+    (/ (+ x 0.05) (+ y 0.05))))
+
+(deftest muted-text-contrast
+  (testing "every text token passes AA (4.5:1) on every surface, in both modes"
+    (let [data (gen/read-tokens "src/theme/tokens.edn")
+          hex? #(and (string? %) (re-matches #"#[0-9a-f]{6}" %))]
+      (doseq [mode [(:tokens data) (get-in data [:themes :dark])]
+              fg [:fg-0 :fg-1 :fg-2]
+              bg [:bg-0 :bg-1 :bg-2 :raised :sunken]
+              :when (and (hex? (get mode fg)) (hex? (get mode bg)))]
+        (is (<= 4.5 (hex-contrast (get mode fg) (get mode bg)))
+            (str fg " " (get mode fg) " on " bg " " (get mode bg)))))))
