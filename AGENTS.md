@@ -607,10 +607,24 @@ The implementation lives in `scripts/tools/` (`tools.registry`,
 
 Semantic + scale tokens in `src/theme/tokens.edn`:
 
-- **Backgrounds**: `bg-0` (page), `bg-1` (surface: cards, sidebars, floating
-  panels — white in light, via the `gray-0` step with a `#ffffff` fallback so
-  a custom gray scale without step 0 still works), `bg-2` (muted: hover fills,
-  tracks, boxed groups)
+- **Backgrounds**: `bg-0` (page: white in light, near-black in dark),
+  `bg-1` (surface: cards, floating panels, fields: a breath off the page, so
+  a card parts from it by its border, not its fill), `bg-2` (muted: hover
+  fills, boxed groups). Surfaces, text and the two default borders are
+  exact colors between the gray steps, not steps themselves.
+- **Elevation** (colors; a `-line` is a border's color alone, not the
+  shorthand): `frame` (the gutter a shell's sidebar and panel lie on;
+  `frame-active` a card lifted off it such as the current nav item,
+  `frame-line` its border, `frame-shadow` its shadow's color), `well` (a
+  region sunk into the page that holds content, e.g. a calendar grid;
+  `hatch` over `hatch-bg` marks what is out of range in it), `sunken` +
+  `sunken-line` (a track or field sunk into the page: a segmented control),
+  `raised` + `raised-hover` / `raised-line` / `raised-shadow` (a control
+  standing on the page: round toolbar buttons, the chosen segment), `line`
+  and `line-soft` (hairlines inside a region: grid lines, list rows, half
+  hours). Light gives the lift by shadow, dark by a lighter fill and border.
+- **Accent mark**: `accent-mark`, a small solid accent (the now line,
+  today's number, a count badge): `accent-600` in light, `accent-500` in dark.
 - **Foregrounds**: `fg-0` (primary text), `fg-1` (secondary), `fg-2` (muted)
 - **Semantic**: `accent`, `danger`, `success`, `warning` + `fg-on-*` for
   contrast text. `accent-strong` (hover/pressed accent), `accent-subtle`
@@ -630,9 +644,9 @@ Semantic + scale tokens in `src/theme/tokens.edn`:
 - **Shadows**: `shadow-floating` for layers that float (menus, popovers,
   dialogs, toasts). Cards rest on a border with **no shadow**. `shadow-0..3`
   remain for the rare lifted control (segmented thumb, switch thumb).
-- **Radii, concentric**: `radius-control` (buttons, inputs, menu items),
+- **Radii, concentric**: `radius-control` (inputs, menu items),
   `radius-panel` (menus, popovers, toasts, alerts, accordions), `radius-surface`
-  (cards, dialogs, command palette), `radius-pill` (badges, chips, tracks).
+  (cards, dialogs, command palette), `radius-pill` (buttons, badges, chips, tracks).
   `radius-xs/sm/md/lg` stay for small details. A nested corner is the outer
   radius minus the padding between them so the curves stay parallel:
   `.boxed { border-radius: var(--radius-control); padding: var(--size-1); }`
@@ -646,9 +660,12 @@ Theme-independent, emitted into `:root` only. Override via `build-css {:static {
 
 - **Type**: `font-body`, `font-display` (h1/h2; defaults to the body face —
   swap in a self-hosted face with one token), `font-mono`, `weight-regular`
-  400 / `weight-medium` 500 (**only these two weights** in UI chrome; the base
-  styles set headings and `th` to medium, while `b`/`strong` keep the
-  browser's bold so emphasis in user content still reads), `tracking-display`, `leading-display`,
+  400 / `weight-medium` 500 / `weight-semibold` 600 (**medium is the default
+  emphasis**; semibold is the one heavier weight, for what a screen hangs on:
+  a page title, the current item of a navigation, an event's title. Always
+  `var(--weight-semibold)`, never a literal 600. The base styles set headings
+  and `th` to medium, while `b`/`strong` keep the browser's bold so emphasis
+  in user content still reads), `tracking-display`, `leading-display`,
   `leading-body`.
 - **Motion**: `duration-fast` 160ms (hover, color, small state), `duration-standard`
   240ms (panels, menus), `duration-considered` 480ms (rare reveals);
@@ -663,6 +680,8 @@ Theme-independent, emitted into `:root` only. Override via `build-css {:static {
   (`.btn`, `.form-input`, `.form-select`, `.select-trigger`, `.number-field`,
   `.tag-input-area`), so a row of mixed controls lines up. A new control
   must do the same; never size a control by padding alone.
+- **Buttons are pills**, at every size (`radius-pill`); an icon button is a
+  circle. Fields keep `radius-control`.
 - **Buttons are quiet by default**: `:primary` is neutral ink on the page
   color (`fg-0` on `bg-0`), `:secondary` a bordered surface, `:danger` and
   `:success` outlined with a colored label. `:loud true` swaps in the filled,
@@ -673,8 +692,8 @@ Theme-independent, emitted into `:root` only. Override via `build-css {:static {
 
 ### Accents (`:accents` in tokens.edn)
 
-`<html data-accent="blue">` swaps the accent without rebuilding CSS. Purple
-is the default; `neutral`, `blue`, `teal`, `green`, `amber`, `orange`,
+`<html data-accent="blue">` swaps the accent without rebuilding CSS. Orchid
+purple (hue 306) is the default; `neutral`, `blue`, `teal`, `green`, `amber`, `orange`,
 `red`, `pink` are generated. `{:scale :blue}` remaps `--accent-50..950` onto
 another scale, plus `:fill 700` (or another step) when that scale's 600 is
 too light under white text (teal, green, orange, amber); `{:tokens {..}
@@ -687,7 +706,7 @@ Status colors (`danger`, `success`, `warning`) mean status, always with a label.
 
 - No raw hex/rgb in component CSS (`/* lint-allow */` for the rare legit case)
 - No literal transition durations or easings — motion tokens only
-- No `font-weight` above 500, no `text-transform: uppercase`, no eyebrow labels
+- No literal `font-weight` above 500 (`var(--weight-semibold)` where it is meant), no `text-transform: uppercase`, no eyebrow labels
 - No hand-made focus outlines, no `filter: brightness` hovers
 - Raw `rem` is reported as a warning (`bb lint-css --warn`)
 - Copy is sentence case, buttons are verb + object, no em dashes in UI text
@@ -733,18 +752,18 @@ font-size values.
                :steps [[50 0.975 0.003] [100 0.955 0.005] ... [950 0.145 0.011]]}}
 ```
 
-Each step is `[label lightness]` (uses default chroma) or `[label lightness chroma]` (per-step override). OKLCH ensures equal lightness steps = equal perceived brightness across hues. Produces `--gray-50: oklch(0.975 0.003 285)` through `--gray-950: oklch(...)`.
+Each step is `[label lightness]` (uses default chroma), `[label lightness chroma]` (per-step override) or `[label lightness chroma hue-offset]`: the last turns that one step away from the scale's hue by so many degrees. The gray scale uses it: violet (hue 293) from 400 down, where the dark surfaces live, and its light steps 186.5° away, a trace of warmth. Overriding `:hue` still turns the whole scale. OKLCH ensures equal lightness steps = equal perceived brightness across hues. Produces `--gray-50: oklch(0.985 0.001 106.5)` through `--gray-950: oklch(0.186 0.010 293)`.
 
 Available color scales: `gray`, `accent`, `danger`, `success`, `warning`. Each generates 11 stops (50, 100, 200–900, 950).
 
 **To change the gray tone** (e.g. warm gray, cool blue-gray, purplish), change `hue`:
-- `285` → purplish gray (current, inspired by activity-tracker)
+- `293` → near neutral with a trace of violet (current)
 - `255` → blue-gray
 - `60` → warm/sandy gray
 - any hue with chroma `0` → pure neutral gray
 
 **To change the accent color**, change `hue` in the accent scale:
-- `286` → purple (current, matches activity-tracker)
+- `306` → orchid purple (current)
 - `255` → blue
 - `165` → green
 - `25` → red
@@ -771,6 +790,13 @@ To adjust the entire scale, change `hue`, `saturation`, or `steps` — all value
 Add to both `:tokens` (light) and `:themes > :dark` in `tokens.edn`. They must have the same keys — the `tokens-roundtrip-test` enforces this. Scale config (`:scales`), `:static` and `:accents` are theme-independent and live at the top level; accent overrides may only name existing semantic tokens (also tested).
 
 ### Dark mode
+
+Each mode block also names its `color-scheme` (`light` / `dark`), so native
+controls and scrollbars follow the theme and **component CSS writes a
+per-mode pair as `light-dark(a, b)`** instead of a `[data-theme="dark"]`
+twin rule plus its `prefers-color-scheme` copy. Reach for it when a rule
+needs a value the tokens don't carry per mode (a mixing ratio, a
+transparent in one mode); a color that is a token already has both modes.
 
 The CSS layers are generated in this order:
 1. `:root { ... }` — light defaults + static tokens + all scales (size, font, color)

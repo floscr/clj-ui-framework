@@ -6,7 +6,7 @@
    that has to shout (a checkout, a destructive confirm).
 
    Every button pins its height to a control token so a row of buttons,
-   inputs and selects lines up. */
+   inputs and selects lines up. Every button is a pill, at every size. */
 
 .btn {
   display: inline-flex;
@@ -20,7 +20,7 @@
   line-height: var(--leading-body);
   white-space: nowrap;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   font-family: inherit;
   -webkit-user-select: none;
@@ -157,24 +157,20 @@ a.btn-link {
 }
 
 /* ── Sizes ───────────────────────────────────────────────────── */
-/* The radius steps with the size, by the same size-1 the height steps,
-   so a small button isn't a pill and a large one isn't boxy. */
 
 .btn-sm {
   min-height: var(--control-sm);
   padding: 0 var(--size-3);
-  border-radius: calc(var(--radius-control) - var(--size-1));
 }
 
 .btn-lg {
   min-height: var(--control-lg);
   padding: 0 var(--size-5);
   font-size: var(--font-base);
-  border-radius: calc(var(--radius-control) + var(--size-1));
 }
 
 /* ── Icon-only button ────────────────────────────────────────── */
-/* A square the height of its size; the icon sits in the middle. */
+/* As wide as its size is high (a circle); the icon sits in the middle. */
 
 .btn-icon {
   padding: 0;

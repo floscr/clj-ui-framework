@@ -6,9 +6,10 @@
 (deftest defaults-reproduce-the-generated-theme
   (let [vars (model/css-vars model/defaults)]
     (testing "same format and values as ui.css.gen for tokens.edn"
-      (is (= "oklch(1.000 0.0000 285.0)" (get vars "--gray-0")))
-      (is (= "oklch(0.530 0.0350 285.0)" (get vars "--gray-500")))
-      (is (= "oklch(0.595 0.2300 286.0)" (get vars "--accent-500")))
+      (is (= "oklch(1.000 0.0000 293.0)" (get vars "--gray-0")))
+      (is (= "oklch(0.566 0.0120 293.0)" (get vars "--gray-500")))
+      (is (= "oklch(0.985 0.0010 106.5)" (get vars "--gray-50")) "a light step keeps its own hue")
+      (is (= "oklch(0.615 0.1800 306.0)" (get vars "--accent-500")))
       (is (= "oklch(0.705 0.1850 152.0)" (get vars "--success-500")))
       (is (= "0.75rem" (get vars "--font-xs")))
       (is (= "0.813rem" (get vars "--font-sm")))
@@ -16,14 +17,18 @@
       (is (= "1rem" (get vars "--font-md")))
       (is (= "1.75rem" (get vars "--font-xl")))
       (is (= "0.25rem" (get vars "--size-1")))
-      (is (= "8px" (get vars "--radius-md")))
-      (is (= "9px" (get vars "--radius-control"))))
+      (is (= "10px" (get vars "--radius-md")))
+      (is (= "12px" (get vars "--radius-control"))))
+    (testing "a theme's gray hue turns every step, the warm ones too"
+      (let [turned (model/css-vars (assoc model/defaults :gray-hue 200))]
+        (is (= "oklch(0.566 0.0120 200.0)" (get turned "--gray-500")))
+        (is (= "oklch(0.985 0.0010 13.5)" (get turned "--gray-50")))))
     (testing "no fonts and no exact colors without a palette"
       (is (nil? (get vars "--font-body")))
       (is (nil? (get vars "--theme-accent-light"))))
     (testing "a dark page's surfaces sit on it, text on gray-50"
-      (is (= "oklch(0.975 0.0016 285.0)" (get vars "--theme-fg-0-dark")))
-      (is (= (get vars "--theme-bg-0-dark") "oklch(0.147 0.0107 285.0)")))
+      (is (= "oklch(0.985 0.0015 294.6)" (get vars "--theme-fg-0-dark")))
+      (is (= (get vars "--theme-bg-0-dark") "oklch(0.186 0.0102 294.6)")))
     (testing "var-names covers every property a theme may set"
       (is (every? (set model/var-names) (keys vars)))
       (is (some #{"--theme-accent-dark"} model/var-names))

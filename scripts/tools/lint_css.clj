@@ -2,8 +2,9 @@
   "Design-system lint for src/ui/*.css (bb lint-css).
 
    Errors (exit 1): raw hex colors, literal transition durations and
-   easings, weights above 500, uppercase transforms, hand-made focus
-   outlines. Warnings: raw rem values.
+   easings, literal weights above 500 (the one heavier weight is
+   var(--weight-semibold)), uppercase transforms, hand-made focus outlines.
+   Warnings: raw rem values.
 
    Append `/* lint-allow */` to a line to exempt it (e.g. the camera's
    black backdrop or the color picker's checkerboard)."
@@ -18,7 +19,7 @@
    {:id :easing     :level :error :re #"(?:transition|animation)[^;]*(?<![\w-])(ease|ease-in|ease-out|ease-in-out)(?![\w-])"
     :msg "literal easing — use var(--ease-standard|enter|exit|spring)"}
    {:id :weight     :level :error :re #"font-weight:\s*(600|700|800|900|bold)\b"
-    :msg "weight above 500 — only 400 and 500 (var(--weight-medium))"}
+    :msg "literal weight above 500 — 400, 500 (var(--weight-medium)) or var(--weight-semibold)"}
    {:id :uppercase  :level :error :re #"text-transform:\s*uppercase"
     :msg "uppercase label — sentence case, use size/color for hierarchy"}
    {:id :outline    :level :error :re #"outline:\s*\d+px\s+solid"

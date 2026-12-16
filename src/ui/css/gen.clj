@@ -114,21 +114,22 @@
 
 (defn generate-color-scale
   "Generate CSS variables for a named OKLCH color scale.
-   Each step is [label lightness] or [label lightness chroma].
+   Each step is [label lightness], [label lightness chroma] or
+   [label lightness chroma hue-offset]: the last turns that step away from
+   the scale's hue by so many degrees (a gray scale warm at its light end),
+   so overriding :hue still turns the whole scale.
    Outputs oklch() CSS values for perceptual uniformity.
    Optional :chroma-scale multiplier (default 1.0) scales all chroma values."
   [scale-name {:keys [hue chroma steps chroma-scale]}]
   (let [cs (or chroma-scale 1.0)]
     (->> steps
-         (map (fn [step]
-                (let [[label lightness chr] (if (= 3 (count step))
-                                              step
-                                              [(first step) (second step) chroma])
-                      chr (min 0.4 (* (double chr) (double cs)))
+         (map (fn [[label lightness chr offset]]
+                (let [chr (min 0.4 (* (double (or chr chroma)) (double cs)))
+                      h   (mod (+ (double hue) (double (or offset 0))) 360.0)
                       ;; Format: oklch(L C H)
                       css-val (str "oklch(" (format "%.3f" (double lightness))
                                   " " (format "%.4f" chr)
-                                  " " (format "%.1f" (double hue)) ")")]
+                                  " " (format "%.1f" h) ")")]
                   (str "  --" (name scale-name) "-" label ": " css-val ";"))))
          (str/join "\n"))))
 
@@ -469,18 +470,23 @@ code, kbd, pre, samp {
    light one), [data-accent=*] variants, base styles, component CSS."
   ([token-data] (generate-css token-data "src/ui"))
   ([{:keys [tokens static themes scales accents]} component-dir]
-   (let [dark-tokens (themable (get themes :dark) "dark")
+   (let [;; Each mode block names its color-scheme: native controls and
+         ;; scrollbars follow the theme, and component CSS may write a
+         ;; per-mode pair as light-dark(a, b) instead of a dark twin rule.
+         mode-block  (fn [scheme block] (str "  color-scheme: " scheme ";\n" block))
+         light-block (mode-block "light" (tokens->css-block (themable tokens "light")))
+         dark-block  (mode-block "dark" (tokens->css-block (themable (get themes :dark) "dark")))
          scale-vars  (when scales (generate-scales scales))
-         root-block  (str ":root {\n" (tokens->css-block (themable tokens "light"))
+         root-block  (str ":root {\n" light-block
                           (when (seq static) (str "\n" (tokens->css-block static)))
                           (when scale-vars (str "\n" scale-vars))
                           "\n}")
-         dark-attr   (str "[data-theme=\"dark\"] {\n" (tokens->css-block dark-tokens) "\n}")
+         dark-attr   (str "[data-theme=\"dark\"] {\n" dark-block "\n}")
          dark-media  (str "@media (prefers-color-scheme: dark) {\n"
                           "  :root:not([data-theme=\"light\"]) {\n"
-                          (indent-block (tokens->css-block dark-tokens))
+                          (indent-block dark-block)
                           "\n  }\n}")
-         light-attr  (str "[data-theme=\"light\"] {\n" (tokens->css-block (themable tokens "light")) "\n}")
+         light-attr  (str "[data-theme=\"light\"] {\n" light-block "\n}")
          accent-css  (when (seq accents) (generate-accents accents (:color scales)))
          base        (base-css)
          components  (collect-component-css component-dir)]

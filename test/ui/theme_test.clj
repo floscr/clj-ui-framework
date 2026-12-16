@@ -32,6 +32,14 @@
       (is (str/includes? scale "--accent-400:"))
       (is (str/includes? scale "oklch(0.595 0.2300 286.0)"))))
 
+  (testing "a step's hue offset turns it away from the scale's hue"
+    (let [scale (gen/generate-color-scale
+                  :gray {:hue 293 :chroma 0.012
+                         :steps [[50 0.985 0.001 -186.5] [500 0.566 0.012] [900 0.217]]})]
+      (is (str/includes? scale "--gray-50: oklch(0.985 0.0010 106.5);"))
+      (is (str/includes? scale "--gray-500: oklch(0.566 0.0120 293.0);"))
+      (is (str/includes? scale "--gray-900: oklch(0.217 0.0120 293.0);"))))
+
   (testing "oklch->hex roundtrip produces valid hex"
     (let [hex (gen/oklch->hex [0.595 0.23 286])]
       (is (string? hex))
@@ -79,17 +87,18 @@
       (is (str/includes? css "[data-accent=\"neutral\"][data-theme=\"dark\"] {"))
       (is (str/includes? css "[data-accent=\"neutral\"]:not([data-theme=\"light\"])")))
 
-    (testing "surfaces survive a gray scale override without the 0 step"
+    (testing "surfaces are exact colors: a gray scale override without the 0 step leaves them be"
       (let [custom (assoc-in token-data [:scales :color :gray :steps]
                              (vec (remove #(zero? (first %)) (get-in token-data [:scales :color :gray :steps]))))
             css2 (gen/generate-css custom)]
         (is (not (str/includes? css2 "--gray-0:")))
-        (is (str/includes? css2 "--bg-1: var(--theme-bg-1-light, var(--gray-0, #ffffff));"))))
+        (is (str/includes? css2 "--bg-0: var(--theme-bg-0-light, #ffffff);"))
+        (is (str/includes? (dark-attr-block css2) "--bg-0: var(--theme-bg-0-dark, #131217);"))))
 
     (testing "themable tokens read a parametric theme's per-mode property first"
       (is (str/includes? css "--accent: var(--theme-accent-light, var(--accent-500));"))
       (is (str/includes? (dark-attr-block css) "--accent: var(--theme-accent-dark, var(--accent-400));"))
-      (is (str/includes? css "--border-1: 1px solid var(--theme-border-1-light, var(--gray-300));"))
+      (is (str/includes? css "--border-1: 1px solid var(--theme-border-1-light, #dadad6);"))
       (is (str/includes? css "--shadow-1: 0 1px 3px") "other tokens untouched"))
 
     (testing "emphasis in content keeps its bold; chrome uses medium"
@@ -112,6 +121,12 @@
       (let [dark-block (dark-attr-block css)]
         (is (not (str/includes? dark-block "--gray-50:")))
         (is (not (str/includes? dark-block "--accent-500:")))))
+
+    (testing "each mode block names its color-scheme, so light-dark() follows the theme"
+      (is (str/includes? css ":root {\n  color-scheme: light;"))
+      (is (str/includes? css "[data-theme=\"dark\"] {\n  color-scheme: dark;"))
+      (is (str/includes? css "  :root:not([data-theme=\"light\"]) {\n    color-scheme: dark;"))
+      (is (str/includes? css "[data-theme=\"light\"] {\n  color-scheme: light;")))
 
     (testing "contains dark theme data attribute selector"
       (is (str/includes? css "[data-theme=\"dark\"]")))

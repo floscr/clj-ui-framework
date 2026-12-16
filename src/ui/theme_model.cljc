@@ -122,17 +122,19 @@
     (mod (+ h (* d share)) 360)))
 
 ;; ── Scales (tokens.edn) ──────────────────────────────────────────────────────
-;; [label lightness chroma]; chroma tapers at the light and dark ends.
+;; [label lightness chroma] or [label lightness chroma hue-offset]: the gray
+;; scale's light steps sit 186.5° from its hue (warm above, violet below).
 
 (def gray-steps
-  [[0 1.000 0.000] [50 0.975 0.003] [100 0.955 0.005] [200 0.915 0.010]
-   [300 0.850 0.012] [400 0.690 0.025] [500 0.530 0.035] [600 0.425 0.035]
-   [700 0.350 0.035] [800 0.245 0.025] [900 0.190 0.016] [950 0.145 0.011]])
+  [[0 1.000 0.000] [50 0.985 0.001 -186.5] [100 0.964 0.003 -186.5]
+   [200 0.930 0.004 -186.5] [300 0.875 0.004 -186.5] [400 0.715 0.009]
+   [500 0.566 0.012] [600 0.457 0.013] [700 0.356 0.012] [800 0.268 0.011]
+   [900 0.217 0.012] [950 0.186 0.010]])
 
 (def accent-steps
-  [[50 0.965 0.020] [100 0.925 0.040] [200 0.860 0.075] [300 0.770 0.125]
-   [400 0.690 0.170] [500 0.595 0.230] [600 0.505 0.255] [700 0.450 0.245]
-   [800 0.395 0.210] [900 0.350 0.175] [950 0.260 0.130]])
+  [[50 0.970 0.018] [100 0.935 0.038] [200 0.875 0.070] [300 0.795 0.110]
+   [400 0.705 0.150] [500 0.615 0.180] [600 0.535 0.190] [700 0.465 0.180]
+   [800 0.400 0.150] [900 0.345 0.120] [950 0.265 0.090]])
 
 (def ^:private success-steps
   [[50 0.980 0.016] [100 0.960 0.038] [200 0.930 0.065] [300 0.885 0.112]
@@ -168,13 +170,13 @@
 (def ^:private default-font-ratio 1.25)
 
 (def ^:private radius-px
-  [["xs" 3] ["sm" 5] ["md" 8] ["lg" 12] ["control" 9] ["panel" 14] ["surface" 11]])
+  [["xs" 4] ["sm" 6] ["md" 10] ["lg" 14] ["control" 12] ["panel" 14] ["surface" 16]])
 
-(def ^:private accent-500-chroma 0.23)
-(def ^:private gray-950-chroma 0.011)
+(def ^:private accent-500-chroma 0.18)
+(def ^:private gray-950-chroma 0.010)
 
-(defn- step-color [[_ l c] hue chroma-scale]
-  (oklch l (min 0.4 (* c chroma-scale)) hue))
+(defn- step-color [[_ l c offset] hue chroma-scale]
+  (oklch l (min 0.4 (* c chroma-scale)) (mod (+ hue (or offset 0)) 360)))
 
 (defn- scale-vars [scale-name hue chroma-scale steps]
   (into {}
@@ -200,12 +202,12 @@
   "Chroma and radius are multipliers of the token values; `:bg-light` /
    `:bg-dark` are each mode's page color. Font families have no default
    (theme.css's stacks)."
-  {:gray-hue      285
+  {:gray-hue      293
    :gray-chroma   1
-   :accent-hue    286
+   :accent-hue    306
    :accent-chroma 1
    :bg-light      "#ffffff"
-   :bg-dark       "#0a0a0f"
+   :bg-dark       "#131217"
    :size-base     0.25
    :font-base     1
    :font-ratio    1.25
@@ -334,17 +336,17 @@
   "OKLCH lightness distance of each surface/border token from the page color
    per mode: lighter on a dark page, darker on a light one. With the default
    pages they land on the gray steps theme.css maps those tokens to."
-  {:light {"bg-0" 0.025 "bg-1" 0.045 "bg-2" 0.085
-           "border-0" 0.085 "border-1" 0.15 "border-2" 0.47}
-   :dark  {"bg-0" 0 "bg-1" 0.045 "bg-2" 0.1
-           "border-0" 0.1 "border-1" 0.205 "border-2" 0.385}})
+  {:light {"bg-0" 0 "bg-1" 0.012 "bg-2" 0.039
+           "border-0" 0.067 "border-1" 0.113 "border-2" 0.434}
+   :dark  {"bg-0" 0 "bg-1" 0.031 "bg-2" 0.074
+           "border-0" 0.07 "border-1" 0.123 "border-2" 0.38}})
 
 (def ^:private text-steps
   "[lightness chroma-share] of each text token on a dark or a light page:
    theme.css's gray step lightness (contrast kept) and a share of the page
    color's chroma."
-  {:on-dark  {"fg-0" [0.975 0.15] "fg-1" [0.85 0.35] "fg-2" [0.53 0.5]}
-   :on-light {"fg-0" [0.145 0.15] "fg-1" [0.425 0.35] "fg-2" [0.69 0.5]}})
+  {:on-dark  {"fg-0" [0.985 0.15] "fg-1" [0.773 0.35] "fg-2" [0.57 0.5]}
+   :on-light {"fg-0" [0.204 0.15] "fg-1" [0.45 0.35] "fg-2" [0.617 0.5]}})
 
 (defn page-color
   "The page color of `mode` (:light / :dark)."
