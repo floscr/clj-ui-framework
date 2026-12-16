@@ -379,3 +379,25 @@
     (is (re-find #"cal-timeline-event cal-event-danger cal-event-corner cal-corner-blue" day))
     (is (re-find #"cal-event-pill cal-event-danger cal-event-corner cal-corner-blue" pill))
     (is (= 2 (count (re-seq #"cal-event-corner" week))) "an event without :corner gets none")))
+
+(deftest timeline-vars-test
+  (testing "a clock time from minutes"
+    (is (= "09:05" (cal-events/format-clock 545)))
+    (is (= "00:00" (cal-events/format-clock 0)))
+    (is (= "23:59" (cal-events/format-clock 1439))))
+  (testing "the hour's height always, the now label only while the line shows"
+    (is (= [["--cal-hour-h" "56px"]] (cal-events/timeline-vars 56 nil)))
+    (is (= [["--cal-hour-h" "72px"] ["--cal-now-label" "\"10:20\""]]
+           (cal-events/timeline-vars 72 620))))
+  (let [days (mapv (fn [i] {:date (str "2026-11-" (+ 16 i)) :day (+ 16 i) :dow i}) (range 7))
+        evts [{:title "Lunch" :date "2026-11-17" :time-start "12:00" :time-end "13:00"}]]
+    (testing "the week's root carries them; the label needs today in the week and in range"
+      (let [now  (second (cal-events/week-timeline {:days days :events evts :today-str "2026-11-17" :now-minutes 750}))
+            past (second (cal-events/week-timeline {:days days :events evts :today-str "2026-12-01" :now-minutes 750}))]
+        (is (= "cal-week" (:class now)))
+        (is (= "--cal-hour-h: 56px; --cal-now-label: \"12:30\";" (:style now)))
+        (is (= "--cal-hour-h: 56px;" (:style past)))))
+    (testing "the day's too, at its own hour height; a caller's style is kept"
+      (let [day (second (cal-events/day-timeline {:events evts :date "2026-11-17" :hour-height 80
+                                                  :attrs {:style "color: red;"}}))]
+        (is (= "--cal-hour-h: 80px; color: red;" (:style day)))))))

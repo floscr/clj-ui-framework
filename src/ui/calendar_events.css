@@ -175,7 +175,8 @@
 .cal-day-dot.cal-event-teal { background: var(--teal); }
 .cal-day-dot.cal-event-pink { background: var(--pink); }
 .cal-day-dot.cal-event-orange { background: var(--orange); }
-.cal-day-dot.cal-event-default { background: var(--fg-2); }
+/* a touch lighter than the muted text on a dark page, to stay a dot */
+.cal-day-dot.cal-event-default { background: light-dark(var(--fg-2), var(--gray-400)); }
 
 /* ── Day Events Container ────────────────────────────────────────── */
 
@@ -190,21 +191,22 @@
 
 /* ── Event Pill ──────────────────────────────────────────────────── */
 
+/* An event's pill: its fill, border and inset bar come from its color
+   (Event Colors below); the left padding clears the bar. */
 .cal-event-pill {
   font-size: var(--font-xs);
   line-height: 1.4;
-  padding: var(--size-1);
-  border-radius: 0;
+  padding: 2px 6px 2px 13px;
+  border-radius: 7px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   display: flex;
   align-items: center;
   gap: var(--size-1);
-  font-weight: 500;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   transition: filter var(--duration-fast) var(--ease-standard);
-  border-left: 3px solid transparent;
 }
 
 .cal-event-pill:hover {
@@ -218,7 +220,7 @@
 
 .cal-event-time {
   font-size: var(--font-xs);
-  opacity: 0.65;
+  color: var(--ev-ink);
   flex-shrink: 0;
   font-weight: 400;
 }
@@ -228,23 +230,30 @@
   text-overflow: ellipsis;
 }
 
-/* Stacked layout (:layout :stacked): a filled block with the small muted
-   time range above a bold title, each on its own full-width line, no side
-   stripe. Suits roomy desktop month grids. Task pills stay a flat inline
-   checkbox row. */
+/* Task (to-do / repeating) items render as a flat checkbox row instead of a
+   card: no fill, no bar, the row's own padding. */
+.cal-event-pill.cal-event-task {
+  padding: var(--size-1);
+  border-radius: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--fg-1);
+  font-weight: 500;
+}
+
+/* Stacked layout (:layout :stacked): the small time range above the
+   title, each on its own full-width line. Suits roomy desktop month grids.
+   Task pills stay a flat inline checkbox row, as tall as a one-line pill so
+   a cell fits the same number of either. */
 .cal-event-pill-stacked {
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: var(--size-1) var(--size-2);
-  border-left: none;
-  border-radius: var(--radius-sm);
   line-height: 1.35;
 }
 
 .cal-event-pill-stacked .cal-event-time {
   font-weight: 500;
-  opacity: 0.7;
 }
 
 .cal-event-pill-stacked .cal-event-title {
@@ -256,20 +265,13 @@
   flex-direction: row;
   align-items: center;
   gap: var(--size-1);
+  padding: 2px var(--size-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
 }
 
 .cal-event-pill-stacked.cal-event-task .cal-event-title {
   min-width: 0;
-}
-
-/* Task (to-do / repeating) items render as a flat checkbox row instead of a
-   solid color pill. */
-.cal-event-pill.cal-event-task,
-.cal-week-alldayevent.cal-week-alldayevent-task {
-  background: transparent;
-  color: var(--fg-1);
-  border-left-color: transparent;
-  font-weight: 500;
 }
 
 .cal-task-check {
@@ -348,227 +350,32 @@
   --cal-task-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
 }
 
-/* ── Event Color Variants ────────────────────────────────────────── */
+/* ── Event Colors ────────────────────────────────────────────────── */
+/* A color class only names its hue (--ev). The surfaces an event is drawn
+   on (month pill, all-day bar, week and day card) mix everything from it:
+   in light a pale fill with a bar of the hue down the left, in dark a
+   tinted fill with a border of the hue; the title stays in the text color
+   and the quiet text (time, length) leans to the hue. A new color is one
+   line. Dots (.cal-*-dot) take their background from their own rules. */
 
-.cal-event-accent {
-  background: var(--accent-100);
-  color: var(--accent-800);
-  border-left-color: var(--accent-500);
-}
+.cal-event-accent  { --ev: var(--accent-500); }
+.cal-event-danger  { --ev: var(--danger-500); }
+.cal-event-success { --ev: var(--success-600); }
+.cal-event-warning { --ev: var(--warning-600); }
+.cal-event-blue    { --ev: var(--blue-500); }
+.cal-event-teal    { --ev: var(--teal-600); }
+.cal-event-pink    { --ev: var(--pink-500); }
+.cal-event-orange  { --ev: var(--orange-600); }
+.cal-event-default { --ev: var(--gray-500); }
 
-.cal-event-danger {
-  background: var(--danger-100);
-  color: var(--danger-800);
-  border-left-color: var(--danger-500);
-}
-
-.cal-event-success {
-  background: var(--success-100);
-  color: var(--success-800);
-  border-left-color: var(--success-500);
-}
-
-.cal-event-warning {
-  background: var(--warning-100);
-  color: var(--warning-800);
-  border-left-color: var(--warning-500);
-}
-
-.cal-event-blue {
-  background: var(--blue-100);
-  color: var(--blue-800);
-  border-left-color: var(--blue-500);
-}
-
-.cal-event-teal {
-  background: var(--teal-100);
-  color: var(--teal-800);
-  border-left-color: var(--teal-500);
-}
-
-.cal-event-pink {
-  background: var(--pink-100);
-  color: var(--pink-800);
-  border-left-color: var(--pink-500);
-}
-
-.cal-event-orange {
-  background: var(--orange-100);
-  color: var(--orange-800);
-  border-left-color: var(--orange-500);
-}
-
-.cal-event-default {
-  background: var(--gray-200);
-  color: var(--gray-700);
-  border-left-color: var(--gray-400);
-}
-
-/* ── Dark mode event colors ──────────────────────────────────────── */
-
-[data-theme="dark"] .cal-event-accent {
-  background: var(--accent-950);
-  color: var(--accent-200);
-  border-left-color: var(--accent-400);
-}
-
-[data-theme="dark"] .cal-event-danger {
-  background: var(--danger-950);
-  color: var(--danger-200);
-  border-left-color: var(--danger-400);
-}
-
-[data-theme="dark"] .cal-event-success {
-  background: var(--success-950);
-  color: var(--success-200);
-  border-left-color: var(--success-400);
-}
-
-[data-theme="dark"] .cal-event-warning {
-  background: var(--warning-950);
-  color: var(--warning-200);
-  border-left-color: var(--warning-400);
-}
-
-[data-theme="dark"] .cal-event-blue {
-  background: var(--blue-950);
-  color: var(--blue-200);
-  border-left-color: var(--blue-400);
-}
-
-[data-theme="dark"] .cal-event-teal {
-  background: var(--teal-950);
-  color: var(--teal-200);
-  border-left-color: var(--teal-400);
-}
-
-[data-theme="dark"] .cal-event-pink {
-  background: var(--pink-950);
-  color: var(--pink-200);
-  border-left-color: var(--pink-400);
-}
-
-[data-theme="dark"] .cal-event-orange {
-  background: var(--orange-950);
-  color: var(--orange-200);
-  border-left-color: var(--orange-400);
-}
-
-[data-theme="dark"] .cal-event-default {
-  background: var(--gray-800);
-  color: var(--gray-200);
-  border-left-color: var(--gray-500);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .cal-event-accent {
-    background: var(--accent-950);
-    color: var(--accent-200);
-    border-left-color: var(--accent-400);
-  }
-  :root:not([data-theme="light"]) .cal-event-danger {
-    background: var(--danger-950);
-    color: var(--danger-200);
-    border-left-color: var(--danger-400);
-  }
-  :root:not([data-theme="light"]) .cal-event-success {
-    background: var(--success-950);
-    color: var(--success-200);
-    border-left-color: var(--success-400);
-  }
-  :root:not([data-theme="light"]) .cal-event-warning {
-    background: var(--warning-950);
-    color: var(--warning-200);
-    border-left-color: var(--warning-400);
-  }
-  :root:not([data-theme="light"]) .cal-event-blue {
-    background: var(--blue-950);
-    color: var(--blue-200);
-    border-left-color: var(--blue-400);
-  }
-  :root:not([data-theme="light"]) .cal-event-teal {
-    background: var(--teal-950);
-    color: var(--teal-200);
-    border-left-color: var(--teal-400);
-  }
-  :root:not([data-theme="light"]) .cal-event-pink {
-    background: var(--pink-950);
-    color: var(--pink-200);
-    border-left-color: var(--pink-400);
-  }
-  :root:not([data-theme="light"]) .cal-event-orange {
-    background: var(--orange-950);
-    color: var(--orange-200);
-    border-left-color: var(--orange-400);
-  }
-  :root:not([data-theme="light"]) .cal-event-default {
-    background: var(--gray-800);
-    color: var(--gray-200);
-    border-left-color: var(--gray-500);
-  }
-}
-
-/* ── Dot dark-mode fix ───────────────────────────────────────────────
-   Dots (.cal-*-dot) reuse the .cal-event-<color> modifier, so the pill
-   dark overrides above (equal specificity, later in source) would repaint
-   them near-black (--*-950). Re-assert the dot colours with higher
-   specificity so they stay legible on a dark background. */
-[data-theme="dark"] .cal-day-dot.cal-event-accent,
-[data-theme="dark"] .cal-ticker-dot.cal-event-accent,
-[data-theme="dark"] .cal-agenda-dot.cal-event-accent { background: var(--accent-400); }
-[data-theme="dark"] .cal-day-dot.cal-event-danger,
-[data-theme="dark"] .cal-ticker-dot.cal-event-danger,
-[data-theme="dark"] .cal-agenda-dot.cal-event-danger { background: var(--danger-400); }
-[data-theme="dark"] .cal-day-dot.cal-event-success,
-[data-theme="dark"] .cal-ticker-dot.cal-event-success,
-[data-theme="dark"] .cal-agenda-dot.cal-event-success { background: var(--success-400); }
-[data-theme="dark"] .cal-day-dot.cal-event-warning,
-[data-theme="dark"] .cal-ticker-dot.cal-event-warning,
-[data-theme="dark"] .cal-agenda-dot.cal-event-warning { background: var(--warning-400); }
-[data-theme="dark"] .cal-day-dot.cal-event-blue,
-[data-theme="dark"] .cal-ticker-dot.cal-event-blue,
-[data-theme="dark"] .cal-agenda-dot.cal-event-blue { background: var(--blue-400); }
-[data-theme="dark"] .cal-day-dot.cal-event-teal,
-[data-theme="dark"] .cal-ticker-dot.cal-event-teal,
-[data-theme="dark"] .cal-agenda-dot.cal-event-teal { background: var(--teal-400); }
-[data-theme="dark"] .cal-day-dot.cal-event-pink,
-[data-theme="dark"] .cal-ticker-dot.cal-event-pink,
-[data-theme="dark"] .cal-agenda-dot.cal-event-pink { background: var(--pink-400); }
-[data-theme="dark"] .cal-day-dot.cal-event-orange,
-[data-theme="dark"] .cal-ticker-dot.cal-event-orange,
-[data-theme="dark"] .cal-agenda-dot.cal-event-orange { background: var(--orange-400); }
-[data-theme="dark"] .cal-day-dot.cal-event-default,
-[data-theme="dark"] .cal-ticker-dot.cal-event-default,
-[data-theme="dark"] .cal-agenda-dot.cal-event-default { background: var(--gray-400); }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-accent,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-accent,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-accent { background: var(--accent-400); }
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-danger,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-danger,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-danger { background: var(--danger-400); }
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-success,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-success,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-success { background: var(--success-400); }
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-warning,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-warning,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-warning { background: var(--warning-400); }
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-blue,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-blue,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-blue { background: var(--blue-400); }
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-teal,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-teal,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-teal { background: var(--teal-400); }
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-pink,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-pink,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-pink { background: var(--pink-400); }
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-orange,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-orange,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-orange { background: var(--orange-400); }
-  :root:not([data-theme="light"]) .cal-day-dot.cal-event-default,
-  :root:not([data-theme="light"]) .cal-ticker-dot.cal-event-default,
-  :root:not([data-theme="light"]) .cal-agenda-dot.cal-event-default { background: var(--gray-400); }
+:is(.cal-event-pill, .cal-week-event, .cal-week-alldayevent, .cal-timeline-event):not(.cal-event-task, .cal-week-alldayevent-task) {
+  --ev-bg: light-dark(color-mix(in oklab, var(--ev) 11%, var(--bg-0)), color-mix(in oklab, var(--ev) 24%, var(--well)));
+  --ev-line: light-dark(color-mix(in oklab, var(--ev) 20%, var(--bg-0)), color-mix(in oklab, var(--ev) 40%, var(--bg-0)));
+  --ev-bar: light-dark(color-mix(in oklab, var(--ev) 78%, #1b1024), transparent); /* lint-allow: the bar's shade */
+  --ev-ink: light-dark(color-mix(in oklab, var(--ev) 50%, #33323a), color-mix(in oklab, var(--ev) 42%, #dddce4)); /* lint-allow: the quiet text's ink */
+  background: linear-gradient(var(--ev-bar), var(--ev-bar)) 5px 50% / 3px calc(100% - 8px) no-repeat, var(--ev-bg);
+  border: 1px solid var(--ev-line);
+  color: var(--fg-0);
 }
 
 /* ── Corner wedge ────────────────────────────────────────────────────
@@ -666,7 +473,7 @@
 /* Weekday heads: centred, quiet; today's lit with an accent dot. */
 .cal-month-full .cal-weekdays {
   margin: 0;
-  padding: var(--size-1) 0 var(--size-3);
+  padding: var(--size-2) 0;
 }
 
 .cal-month-full .cal-weekday {
@@ -690,13 +497,13 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent-400);
+  background: var(--accent-mark);
 }
 
 .cal-month-full .cal-grid {
   flex: 1;
   grid-auto-rows: minmax(7rem, 1fr);
-  border-top: var(--border-0);
+  border-top: 1px solid var(--line);
 }
 
 .cal-month-full .cal-event-day {
@@ -708,24 +515,27 @@
   align-items: stretch;
   gap: var(--size-1);
   overflow: hidden;
+  border-right-color: var(--line);
+  border-bottom-color: var(--line);
   transition: background var(--duration-fast) var(--ease-standard);
 }
 
 .cal-month-full .cal-event-day:hover {
-  background: color-mix(in srgb, var(--bg-1) 70%, transparent);
+  background: color-mix(in oklab, var(--fg-0) 3%, transparent);
 }
 
+/* Another month's days are hatched: out of range, still readable. */
 .cal-month-full .cal-event-day.cal-day-outside {
-  background: color-mix(in srgb, var(--bg-1) 35%, transparent);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, var(--hatch) 6px 7px) var(--hatch-bg);
 }
 
 .cal-month-full .cal-event-day.cal-day-selected {
-  background: color-mix(in srgb, var(--bg-1) 80%, transparent);
+  background: color-mix(in oklab, var(--fg-0) 4%, transparent);
 }
 
 .cal-month-full .cal-event-day.cal-day-today {
-  background: color-mix(in srgb, var(--accent-500) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-400) 45%, transparent);
+  background: color-mix(in oklab, var(--accent-500) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-500) 45%, transparent);
 }
 
 /* Head: optional week number at the start, month label + number at the end. */
@@ -782,7 +592,7 @@
 }
 
 .cal-month-full .cal-event-day.cal-day-today .cal-day-number {
-  background: var(--accent-fill);
+  background: var(--accent-mark);
   color: var(--fg-on-accent-fill);
   font-weight: 500;
 }
@@ -935,7 +745,7 @@
 .cal-ticker-dot.cal-event-teal { background: var(--teal); }
 .cal-ticker-dot.cal-event-pink { background: var(--pink); }
 .cal-ticker-dot.cal-event-orange { background: var(--orange); }
-.cal-ticker-dot.cal-event-default { background: var(--fg-2); }
+.cal-ticker-dot.cal-event-default { background: light-dark(var(--fg-2), var(--gray-400)); }
 
 /* ── Agenda List ─────────────────────────────────────────────────── */
 
@@ -946,7 +756,7 @@
 }
 
 .cal-agenda-day-group {
-  border-bottom: var(--border-0);
+  border-bottom: 1px solid var(--line);
 }
 
 .cal-agenda-day-header {
@@ -958,7 +768,7 @@
 
 .cal-agenda-day-label {
   font-size: var(--font-sm);
-  font-weight: 500;
+  font-weight: var(--weight-semibold);
   color: var(--fg-0);
 }
 
@@ -1050,6 +860,7 @@
   align-items: flex-start;
   gap: var(--size-3);
   padding: var(--size-2) var(--size-4);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-standard);
 }
@@ -1082,7 +893,7 @@
 .cal-agenda-dot.cal-event-teal { background: var(--teal); }
 .cal-agenda-dot.cal-event-pink { background: var(--pink); }
 .cal-agenda-dot.cal-event-orange { background: var(--orange); }
-.cal-agenda-dot.cal-event-default { background: var(--fg-2); }
+.cal-agenda-dot.cal-event-default { background: light-dark(var(--fg-2), var(--gray-400)); }
 
 /* A task's check is centred on the body's first line: the title, or the
    time line above it. */
@@ -1135,7 +946,9 @@
 }
 
 /* Hour rows: a left-aligned time label plus a full-width separator line,
-   vertically centered on the hour boundary. */
+   vertically centered on the hour boundary. The half hour after it is a
+   dashed line (--cal-hour-h, set by the component, is the hour's height);
+   the last row closes the day and has none. */
 .cal-timeline-row {
   position: absolute;
   left: 0;
@@ -1146,12 +959,25 @@
   pointer-events: none;
 }
 
+.cal-timeline-row::after {
+  content: "";
+  position: absolute;
+  left: var(--size-12);
+  right: 0;
+  top: calc(50% + var(--cal-hour-h, 72px) / 2);
+  border-top: 1px dashed var(--line-soft);
+}
+
+.cal-timeline-row:not(:has(+ .cal-timeline-row))::after {
+  display: none;
+}
+
 .cal-timeline-time {
   width: var(--size-12);
   flex-shrink: 0;
   padding-right: var(--size-3);
   font-size: var(--font-xs);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--fg-2);
   text-align: left;
   font-variant-numeric: tabular-nums;
@@ -1160,12 +986,11 @@
 .cal-timeline-line {
   flex: 1;
   height: 0;
-  border-top: 1px solid var(--gray-200);
+  border-top: 1px solid var(--line);
 }
 
-/* Event cards positioned by start time (top) and duration (height).
-   Swiss minimal-grid treatment: borderless, a thin colored left rule, and a
-   faint left-to-right tint instead of a filled card. */
+/* Event cards positioned by start time (top) and duration (height); their
+   fill, border and bar come from the event's color (Event Colors). */
 .cal-timeline-event {
   position: absolute;
   left: var(--size-12);
@@ -1175,10 +1000,8 @@
   flex-direction: column;
   gap: var(--size-1);
   min-height: var(--size-7);
-  padding: var(--size-2) var(--size-3);
-  border-radius: var(--radius-sm);
-  border-left-width: 2px;
-  border-left-style: solid;
+  padding: var(--size-2) var(--size-3) var(--size-2) 16px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   cursor: pointer;
   transition: filter var(--duration-fast) var(--ease-standard);
@@ -1199,7 +1022,7 @@
   flex: 1;
   min-width: 0;
   font-size: var(--font-sm);
-  font-weight: 500;
+  font-weight: var(--weight-semibold);
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1211,17 +1034,18 @@
   font-size: var(--font-xs);
   font-weight: 500;
   white-space: nowrap;
-  opacity: 0.55;
+  color: var(--ev-ink);
 }
 
-/* "Now" indicator line — thin accent rule. */
+/* "Now": an accent rule, a dot at its start and the time on a badge in the
+   hour column (see .cal-week-now::before). */
 .cal-timeline-now {
   position: absolute;
   left: var(--size-12);
   right: 0;
   height: 0;
   z-index: 3;
-  border-top: 1.5px solid var(--accent-500);
+  border-top: 2px solid var(--accent-mark);
   pointer-events: none;
 }
 
@@ -1229,10 +1053,11 @@
   position: absolute;
   left: 0;
   top: 50%;
-  width: var(--size-2);
-  height: var(--size-2);
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--accent-500);
+  background: var(--accent-mark);
+  box-shadow: 0 0 0 2px var(--cal-surface, var(--bg-0));
   transform: translate(-50%, -50%);
 }
 
@@ -1256,11 +1081,17 @@
     font-size: var(--font-sm);
   }
 
-  .cal-event-pill {
-    font-size: var(--font-xs);
-    padding: var(--size-1);
-    gap: var(--size-1);
+  /* tasks: a thinner edge; a stacked pill keeps a gap between its lines */
+  .cal-event-task:not(.cal-event-pill-stacked) {
     border-left-width: 2px;
+  }
+
+  .cal-event-pill-stacked {
+    gap: var(--size-1);
+  }
+
+  .cal-event-pill-stacked.cal-event-task {
+    padding-inline: var(--size-1);
   }
 
   .cal-event-time {
@@ -1299,8 +1130,18 @@
 
 /* ── Week timeline ───────────────────────────────────────────────── */
 /* A 7-day grid: sticky day headers, an all-day bar row, and a scrollable
-   hour grid with per-day event columns. Same minimal treatment as the
-   single-day timeline (thin colored left rule, faint tint). */
+   hour grid with per-day event columns; the cards are the day timeline's.
+
+   Custom properties:
+     --cal-week-gutter  the hour column's width
+     --cal-surface      what the timeline lies on (default the page): the
+                        sticky top bar and the rings around a stacked card
+                        and the now dot take it. A container that puts the
+                        timeline on another surface (a well) sets it.
+     --cal-hour-h       an hour's height, set by the component: places the
+                        dashed half-hour lines
+     --cal-now-label    the time as a string, set by the component: the
+                        badge on the now line */
 
 .cal-week {
   --cal-week-gutter: var(--size-14);
@@ -1315,13 +1156,13 @@
   position: sticky;
   top: 0;
   z-index: 4;
-  background: var(--bg-0);
+  background: var(--cal-surface, var(--bg-0));
 }
 
 /* Header row — day names + numbers, aligned to the day columns. */
 .cal-week-header {
   display: flex;
-  border-bottom: var(--border-0);
+  border-bottom: 1px solid var(--line);
 }
 
 .cal-week-corner {
@@ -1342,7 +1183,8 @@
   align-items: baseline;
   gap: var(--size-2);
   padding: var(--size-2) var(--size-3);
-  border-left: var(--border-0);
+  /* no rule between the heads, only its room: they line up with the columns */
+  border-left: 1px solid transparent;
 }
 
 .cal-week-headname {
@@ -1367,7 +1209,7 @@
 .cal-week-allday {
   display: flex;
   min-height: var(--size-9);
-  border-bottom: var(--border-0);
+  border-bottom: 1px solid var(--line);
 }
 
 .cal-week-allday-label {
@@ -1380,7 +1222,7 @@
 }
 
 .cal-week-alldaycol {
-  border-left: var(--border-0);
+  border-left: 1px solid var(--line);
   padding: var(--size-1);
   display: flex;
   flex-direction: column;
@@ -1389,35 +1231,37 @@
 
 .cal-week-alldaycol.is-today,
 .cal-week-daycol.is-today {
-  background: var(--gray-100);
+  background: color-mix(in oklab, var(--accent-500) 6%, transparent);
 }
 
-[data-theme="dark"] .cal-week-alldaycol.is-today,
-[data-theme="dark"] .cal-week-daycol.is-today {
-  background: var(--gray-800);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .cal-week-alldaycol.is-today,
-  :root:not([data-theme="light"]) .cal-week-daycol.is-today {
-    background: var(--gray-800);
-  }
-}
-
+/* An all-day bar: a one-line card (Event Colors); the left padding clears
+   its bar. */
 .cal-week-alldayevent {
   display: flex;
   align-items: center;
   gap: var(--size-1);
-  padding: var(--size-1) var(--size-2);
-  border-radius: var(--radius-sm);
+  padding: 3px 8px 3px 13px;
+  border-radius: 7px;
   font-size: var(--font-xs);
-  font-weight: 500;
+  font-weight: var(--weight-semibold);
   line-height: 1.3;
   cursor: pointer;
   overflow: hidden;
 }
 
+/* A task among them is a flat checkbox row, as in the month. */
+.cal-week-alldayevent.cal-week-alldayevent-task {
+  padding: var(--size-1) var(--size-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-1);
+  font-weight: 500;
+}
+
+/* The bar of the event's hue says what the dot did. */
 .cal-week-alldayevent-dot {
+  display: none;
   width: var(--size-2);
   height: var(--size-2);
   border-radius: 50%;
@@ -1454,7 +1298,7 @@
   right: var(--size-2);
   transform: translateY(-50%);
   font-size: var(--font-xs);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--fg-2);
   font-variant-numeric: tabular-nums;
 }
@@ -1464,13 +1308,28 @@
   position: relative;
 }
 
+/* An hour's line, and dashed under it the half hour; the last line closes
+   the grid and has none. */
 .cal-week-line {
   position: absolute;
   left: 0;
   right: 0;
   height: 0;
-  border-top: var(--border-0);
+  border-top: 1px solid var(--line);
   pointer-events: none;
+}
+
+.cal-week-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--cal-hour-h, 56px) / 2);
+  border-top: 1px dashed var(--line-soft);
+}
+
+.cal-week-line:has(+ .cal-week-daycols)::after {
+  display: none;
 }
 
 .cal-week-daycols {
@@ -1480,23 +1339,21 @@
 
 .cal-week-daycol {
   position: relative;
-  border-left: var(--border-0);
+  border-left: 1px solid var(--line);
 }
 
 /* Timed event cards — positioned by start time (top) and duration (height). */
 .cal-week-event {
   position: absolute;
-  left: 2px;
-  right: 2px;
+  left: 3px;
+  right: 3px;
   z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--size-1);
   min-height: var(--size-6);
-  padding: var(--size-1) var(--size-2);
-  border-radius: var(--radius-sm);
-  border-left-width: 2px;
-  border-left-style: solid;
+  padding: 5px 8px 5px 14px;
+  border-radius: 9px;
   overflow: hidden;
   cursor: pointer;
   transition: filter var(--duration-fast) var(--ease-standard);
@@ -1507,9 +1364,9 @@
 }
 
 /* Laid over an earlier event it overlaps (timed-layout): a ring in the
-   page colour parts the two cards. */
+   surface's colour parts the two cards. */
 .cal-week-event.is-stacked {
-  box-shadow: 0 0 0 1px var(--bg-0);
+  box-shadow: 0 0 0 1.5px var(--cal-surface, var(--bg-0));
 }
 
 .cal-week-event-head {
@@ -1523,7 +1380,7 @@
   flex: 1;
   min-width: 0;
   font-size: var(--font-xs);
-  font-weight: 500;
+  font-weight: var(--weight-semibold);
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1535,28 +1392,52 @@
   font-size: 0.625rem;
   font-weight: 500;
   white-space: nowrap;
-  opacity: 0.55;
+  color: var(--ev-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-/* "Now" indicator — thin red rule spanning the week, dot on today's column. */
+/* "Now": an accent rule across the week, a dot on today's column and the
+   time on a badge in the hour column. */
 .cal-week-now {
   position: absolute;
   left: 0;
   right: 0;
   height: 0;
   z-index: 3;
-  border-top: 1.5px solid var(--danger-500);
+  border-top: 2px solid var(--accent-mark);
   pointer-events: none;
 }
 
 .cal-week-now-dot {
   position: absolute;
   top: 50%;
-  width: var(--size-2);
-  height: var(--size-2);
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--danger-500);
+  background: var(--accent-mark);
+  box-shadow: 0 0 0 2px var(--cal-surface, var(--bg-0));
   transform: translate(-50%, -50%);
+}
+
+/* The badge: --cal-now-label is the time as a CSS string; without it (a
+   host that renders the line itself) there is no badge. */
+.cal-week-now::before,
+.cal-timeline-now::before {
+  content: var(--cal-now-label);
+  position: absolute;
+  right: 100%;
+  top: -1px;
+  transform: translateY(-50%);
+  margin-right: 3px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-mark);
+  color: var(--fg-on-accent-fill);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 @media (max-width: 768px) {

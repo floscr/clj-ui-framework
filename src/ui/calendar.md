@@ -104,11 +104,13 @@ Every `event-day-cell` renders the same markup:
 
 `event-pill` renders one event inside a day cell. `:layout` picks the shape:
 
-- `:inline` (default) — one row: colour stripe, time range, title.
-- `:stacked` — a filled block with the small muted time range above a bold
-  title (`.cal-event-pill-stacked`). Suits roomy desktop month grids.
+- `:inline` (default) — one row: time range, title.
+- `:stacked` — the small time range above the title, each on its own line
+  (`.cal-event-pill-stacked`). Suits roomy desktop month grids.
 
-Task pills (`:task? true`) stay a flat checkbox row in both layouts.
+A pill is a small card in its event's colour (see Event Colors). Task pills
+(`:task? true`) stay a flat checkbox row in both layouts, as tall as a
+one-line pill, so a cell fits the same number of either.
 `event-day-cell` and `calendar-event-grid` pass `:pill-layout` through to
 their pills.
 
@@ -192,12 +194,37 @@ active, next, the rest, waiting, hold, cancelled, then done, and
 
 ## Event Colors
 
-Eight named colors, all with automatic dark-mode variants. Pass `nil` for the default gray.
+Eight named colors. Pass `nil` for the default gray.
+
+A colour class (`.cal-event-<name>`) only names its hue, as `--ev`. Every
+surface an event is drawn on (month pill, all-day bar, week and day card)
+mixes the rest from it: in light a pale fill with a bar of the hue down its
+left edge, in dark a tinted fill with a border of the hue. The title stays
+in the text colour; the quiet text (time, length) leans to the hue
+(`--ev-ink`). Both modes are one rule (`light-dark()`), and a new colour is
+one line: `.cal-event-brand { --ev: var(--brand-500); }`. Dots take the
+colour from their own rules.
 
 - Semantic tokens: `:accent`, `:danger`, `:success`, `:warning`
 - Categorical palettes (for coloring sources/series that need to stay distinguishable): `:blue`, `:teal`, `:pink`, `:orange`
 
-The full set is `ui.calendar-events/event-colors`. Hues are spaced so all eight read as distinct: danger 25 · orange 55 · warning 76 · success 152 · teal 195 · blue 245 · accent 286 · pink 345.
+The full set is `ui.calendar-events/event-colors`. Hues are spaced so all eight read as distinct: danger 25 · orange 55 · warning 76 · success 152 · teal 195 · blue 245 · accent 306 · pink 345.
+
+## Timelines: surface, half hours, now
+
+`week-timeline` and `day-timeline` draw each hour as a line and the half
+hour after it dashed, and "now" as an accent rule with a dot and the time on
+a badge in the hour column. The components set two custom properties on
+their root for that (`timeline-vars`): `--cal-hour-h`, the hour's height,
+and, while the now line shows, `--cal-now-label`, the time as a CSS string.
+
+A timeline lies on the page by default. A host that puts one on another
+surface (a well, a card) sets `--cal-surface` there: the week's sticky top
+bar and the rings around a stacked card and the now dot take it.
+
+```css
+.my-well { --cal-surface: var(--well); background: var(--well); }
+```
 
 ## Corner Wedge
 

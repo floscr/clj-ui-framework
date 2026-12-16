@@ -19,7 +19,8 @@
 (def event-colors
   "Named event colors. The first four are the theme's semantic tokens; the
    rest are the extra categorical palettes (see theme/tokens.edn). Each has a
-   matching .cal-event-<name> class with light/dark variants."
+   matching .cal-event-<name> class that names its hue (--ev); the event
+   surfaces mix their colors from it in both modes."
   #{"accent" "danger" "success" "warning" "blue" "teal" "pink" "orange"})
 
 (defn event-color-class
@@ -223,6 +224,41 @@
   [hour]
   (let [h24 (mod hour 24)]
     (str (when (< h24 10) "0") h24 ":00")))
+
+(defn format-clock
+  "Format minutes from midnight as a zero-padded 24-hour time like '09:05'."
+  [mins]
+  (let [h (mod (quot mins 60) 24)
+        m (rem mins 60)]
+    (str (when (< h 10) "0") h ":" (when (< m 10) "0") m)))
+
+(defn timeline-vars
+  "The custom properties a timeline's styles read (calendar_events.css), as
+   [name value] pairs: --cal-hour-h, the hour's height, which places the
+   dashed half-hour lines, and while the now line shows (`now-minutes`
+   given) --cal-now-label, the time as a CSS string for its badge."
+  [hour-height now-minutes]
+  (cond-> [["--cal-hour-h" (str hour-height "px")]]
+    now-minutes (conj ["--cal-now-label" (str "\"" (format-clock now-minutes) "\"")])))
+
+(defn- timeline-root-attrs
+  "A timeline root's attributes: its classes, `timeline-vars` as its style
+   and the caller's `attrs` over them, their :style merged into ours rather
+   than replacing it."
+  [classes hour-height now-minutes attrs]
+  (let [vars (timeline-vars hour-height now-minutes)]
+    #?(:squint
+       (let [style (reduce (fn [m [k v]] (assoc m k v)) {} vars)]
+         (assoc (merge {:class classes} attrs) :style (merge style (:style attrs))))
+
+       :cljs
+       (let [style (reduce (fn [m [k v]] (assoc m (keyword k) v)) {} vars)]
+         (assoc (merge {:class classes} attrs) :style (merge style (:style attrs))))
+
+       :clj
+       (let [style (str/join " " (map (fn [[k v]] (str k ": " v ";")) vars))]
+         (assoc (merge {:class classes} attrs)
+                :style (cond-> style (:style attrs) (str " " (:style attrs))))))))
 
 ;; ── Class Generation ────────────────────────────────────────────────
 
@@ -1005,7 +1041,7 @@
 (defn day-timeline
   "Render a single-day vertical timeline: an hour gutter down the left with
    colored event cards positioned and sized by start time and duration, plus
-   an optional blue 'now' indicator line.
+   an optional 'now' line: an accent rule with the time on a badge.
 
    Events without a :time-start are ignored (they have no place on the
    timeline). The visible hour range is derived from the day's events,
@@ -1072,7 +1108,7 @@
                         [:div {:class "cal-timeline-now"
                                :style {"top" (str now-px "px")}}
                          [:span {:class "cal-timeline-now-dot"}]])]
-         [:div (merge {:class classes} attrs)
+         [:div (timeline-root-attrs classes hour-h (when show-now? now-minutes) attrs)
           (into [:div {:class "cal-timeline-track"
                        :style {"height" (str total-px "px")}}]
                 (concat rows cards (when now-node [now-node])))])
@@ -1107,7 +1143,7 @@
                         [:div {:class ["cal-timeline-now"]
                                :style {:top (str now-px "px")}}
                          [:span {:class ["cal-timeline-now-dot"]}]])]
-         [:div (merge {:class classes} attrs)
+         [:div (timeline-root-attrs classes hour-h (when show-now? now-minutes) attrs)
           (into [:div {:class ["cal-timeline-track"]
                        :style {:height (str total-px "px")}}]
                 (concat rows cards (when now-node [now-node])))])
@@ -1134,7 +1170,7 @@
                         [:div {:class "cal-timeline-now"
                                :style (str "top: " now-px "px")}
                          [:span {:class "cal-timeline-now-dot"}]])]
-         [:div (merge {:class classes} attrs)
+         [:div (timeline-root-attrs classes hour-h (when show-now? now-minutes) attrs)
           (into [:div {:class "cal-timeline-track"
                        :style (str "height: " total-px "px")}]
                 (concat rows cards (when now-node [now-node])))]))))
@@ -1142,8 +1178,9 @@
 (defn week-timeline
   "Render a 7-day week grid: a sticky day-header row, an all-day event row,
    and a scrollable hour grid with timed event cards positioned by start time
-   and duration within per-day columns, plus a red 'now' line spanning the
-   week and a subtle tint on the current day's column.
+   and duration within per-day columns, plus an accent 'now' line spanning the
+   week (the time on a badge in the hour column) and a subtle tint on the
+   current day's column. Hours are lines, half hours dashed ones.
 
    The visible hour range is derived from the week's timed events, falling
    back to 8 AM \u2013 6 PM when the week has none. Events without a :time-start
@@ -1253,7 +1290,7 @@
              now-node (when show-now?
                         [:div {:class "cal-week-now" :style {"top" (str now-px "px")}}
                          [:span {:class "cal-week-now-dot" :style {"left" (str now-left "%")}}]])]
-         [:div (merge {:class wrap-cls} attrs)
+         [:div (timeline-root-attrs wrap-cls hour-h (when show-now? now-minutes) attrs)
           [:div {:class "cal-week-body"}
            [:div {:class "cal-week-topbar"}
             [:div {:class "cal-week-header"}
@@ -1335,7 +1372,7 @@
              now-node (when show-now?
                         [:div {:class ["cal-week-now"] :style {:top (str now-px "px")}}
                          [:span {:class ["cal-week-now-dot"] :style {:left (str now-left "%")}}]])]
-         [:div (merge {:class wrap-cls} attrs)
+         [:div (timeline-root-attrs wrap-cls hour-h (when show-now? now-minutes) attrs)
           [:div {:class ["cal-week-body"]}
            [:div {:class ["cal-week-topbar"]}
             [:div {:class ["cal-week-header"]}
@@ -1403,7 +1440,7 @@
              now-node (when show-now?
                         [:div {:class "cal-week-now" :style (str "top: " now-px "px")}
                          [:span {:class "cal-week-now-dot" :style (str "left: " now-left "%")}]])]
-         [:div (merge {:class wrap-cls} attrs)
+         [:div (timeline-root-attrs wrap-cls hour-h (when show-now? now-minutes) attrs)
           [:div {:class "cal-week-body"}
            [:div {:class "cal-week-topbar"}
             [:div {:class "cal-week-header"}
