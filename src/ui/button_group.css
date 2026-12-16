@@ -73,16 +73,20 @@ a.button-group-item:hover {
 /* ── Boxed flavor — bordered container (like tabs-boxed) ───────────── */
 
 /* Concentric: item radius = track radius - track padding */
+/* A segmented control: a pill track sunk into the page, the chosen item a
+   raised pill in it (the ring and shadow are box-shadows, so neither the
+   track nor the item changes size). */
 .button-group-boxed {
   gap: var(--size-1);
-  background: var(--bg-2);
-  border-radius: var(--radius-control);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--sunken-line);
+  border-radius: var(--radius-pill);
   padding: var(--size-1);
 }
 
 .button-group-boxed .button-group-item {
   height: var(--size-8);
-  border-radius: calc(var(--radius-control) - var(--size-1));
+  border-radius: var(--radius-pill);
 }
 
 .button-group-boxed .button-group-item-icon {
@@ -91,11 +95,11 @@ a.button-group-item:hover {
 }
 
 .button-group-boxed .button-group-item:hover {
-  background: color-mix(in oklch, var(--bg-1) 50%, var(--bg-2));
+  background: color-mix(in oklch, var(--raised) 50%, var(--sunken));
 }
 
 .button-group-boxed .button-group-item.is-active {
-  background: var(--bg-1);
+  background: var(--raised);
   color: var(--fg-0);
-  box-shadow: var(--shadow-0);
+  box-shadow: 0 0 0 1px var(--raised-line), 0 1px 2px var(--raised-shadow);
 }

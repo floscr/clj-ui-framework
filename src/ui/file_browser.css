@@ -27,12 +27,12 @@
 }
 
 .fb-item:hover {
-  background: var(--bg-1);
+  background: var(--bg-2);
 }
 
 .fb-item-selected,
 .fb-item-selected:hover {
-  background: var(--bg-2);
+  background: var(--accent-subtle);
 }
 
 /* ── Grid Tile ────────────────────────────────────────────────────── */
@@ -350,16 +350,16 @@
 
 /* Row hover */
 .fb-table-row:hover > .fb-table-cell {
-  background: var(--bg-1);
+  background: var(--bg-2);
 }
 
 /* Selected row */
 .fb-table-row-selected > .fb-table-cell {
-  background: var(--bg-2);
+  background: var(--accent-subtle);
 }
 
 .fb-table-row-selected:hover > .fb-table-cell {
-  background: var(--bg-2);
+  background: var(--accent-subtle);
 }
 
 /* Clickable row */

@@ -54,7 +54,7 @@
 }
 
 .sidebar-brand:hover {
-  background: var(--bg-1);
+  background: var(--bg-2);
 }
 
 .sidebar-brand-icon {
@@ -217,12 +217,12 @@ a.sidebar-menu-item {
 }
 
 .sidebar-menu-item:hover {
-  background: var(--bg-1);
+  background: var(--bg-2);
   color: var(--fg-0);
 }
 
 .sidebar-menu-item-active {
-  background: var(--bg-1);
+  background: var(--bg-2);
   color: var(--fg-0);
   font-weight: 500;
 }
@@ -354,7 +354,7 @@ a.sidebar-menu-item {
 }
 
 .sidebar-collapsible > summary:hover {
-  background: var(--bg-1);
+  background: var(--bg-2);
   color: var(--fg-0);
 }
 
@@ -403,7 +403,7 @@ a.sidebar-menu-item {
 }
 
 .sidebar-mobile-toggle:hover {
-  background: var(--bg-1);
+  background: var(--bg-2);
   color: var(--fg-0);
 }
 

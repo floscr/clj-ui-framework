@@ -257,7 +257,7 @@
   background: var(--bg-2);
   color: var(--fg-0);
   border: var(--border-1);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   margin-right: var(--size-3);
   transition:
@@ -265,7 +265,7 @@
 }
 
 .form-file::file-selector-button:hover {
-  background: var(--bg-1);
+  background: var(--bg-0);
   border-color: var(--accent);
 }
 

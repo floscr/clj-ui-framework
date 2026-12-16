@@ -164,7 +164,7 @@
 }
 
 .filter-disclosure-summary:hover {
-  background: var(--bg-1);
+  background: var(--bg-2);
   color: var(--fg-0);
 }
 
@@ -200,8 +200,9 @@
   max-width: 100%;
   min-width: 0;
   padding: var(--size-1);
-  background: var(--bg-2);
-  border-radius: var(--radius-control);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--sunken-line);
+  border-radius: var(--radius-pill);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -214,7 +215,7 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  border-radius: calc(var(--radius-control) - var(--size-1));
+  border-radius: var(--radius-pill);
   transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
 
@@ -246,8 +247,8 @@
 }
 
 .preset-active {
-  background: var(--bg-1);
-  box-shadow: var(--shadow-0);
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--raised-line), 0 1px 2px var(--raised-shadow);
 }
 
 .preset-active > .preset-main {
@@ -318,7 +319,7 @@
   min-height: var(--control-sm);
   padding: 0;
   border: 0;
-  border-radius: calc(var(--radius-control) - var(--size-1));
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--fg-2);
   font: inherit;
@@ -334,7 +335,7 @@
 }
 
 .preset-add:hover {
-  background: color-mix(in oklch, var(--bg-1) 50%, var(--bg-2));
+  background: color-mix(in oklch, var(--raised) 50%, var(--sunken));
   color: var(--fg-0);
 }
 
@@ -574,7 +575,7 @@ button.rule-verb:hover {
 }
 
 .rule-add:hover {
-  background: var(--bg-1);
+  background: var(--bg-2);
   color: var(--fg-0);
 }
 

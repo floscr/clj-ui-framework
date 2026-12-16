@@ -76,20 +76,21 @@
 
 .tabs-boxed .tabs-list {
   gap: var(--size-1);
-  background: var(--bg-2);
-  border-radius: var(--radius-control);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--sunken-line);
+  border-radius: var(--radius-pill);
   padding: var(--size-1);
 }
 
 .tabs-boxed .tabs-trigger {
   padding: var(--size-1) var(--size-3);
-  border-radius: calc(var(--radius-control) - var(--size-1));
+  border-radius: var(--radius-pill);
 }
 
 .tabs-boxed .tabs-input:checked + .tabs-trigger {
-  background: var(--bg-0);
+  background: var(--raised);
   color: var(--fg-0);
-  box-shadow: var(--shadow-0);
+  box-shadow: 0 0 0 1px var(--raised-line), 0 1px 2px var(--raised-shadow);
 }
 
 /* ── Line variant — underlined tabs ───────────────────────────────── */
