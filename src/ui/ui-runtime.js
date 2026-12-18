@@ -13975,6 +13975,16 @@
     menu.style.left = `${left5 ?? ""}px`;
     return menu.style.top = `${top7 ?? ""}px`;
   };
+  var moves_trigger_QMARK_2 = function(trigger, e) {
+    const t1 = e.target;
+    const or__23426__auto__2 = not(t1.contains);
+    if (or__23426__auto__2) {
+      return or__23426__auto__2;
+    } else {
+      return t1.contains(trigger);
+    }
+    ;
+  };
   var focus_selected_or_first_BANG_ = function(menu) {
     const sel1 = menu.querySelector(".select-option--selected");
     if (truth_(sel1)) {
@@ -14102,8 +14112,11 @@
           }
           ;
         });
-        const on_scroll18 = (function(_) {
-          return dismiss_BANG_2();
+        const on_scroll18 = (function(e) {
+          if (truth_(moves_trigger_QMARK_2(trigger, e))) {
+            return dismiss_BANG_2();
+          }
+          ;
         });
         const on_resize19 = (function(_) {
           return dismiss_BANG_2();

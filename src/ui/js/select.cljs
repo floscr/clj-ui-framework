@@ -4,7 +4,8 @@
    squint/replicant via window.__uiSelect.
 
    Opens a floating listbox anchored to the trigger button, handles
-   dismiss on outside-tap / Escape / scroll, keyboard navigation, and
+   dismiss on outside-tap / Escape / a scroll that moves the trigger,
+   keyboard navigation, and
    selection. Like the context menu, an outside tap is *consumed*
    (preventDefault + stopPropagation) so it only closes the listbox
    instead of activating whatever is underneath.
@@ -99,6 +100,15 @@
       (set! (.. menu -style -left) (str left "px"))
       (set! (.. menu -style -top)  (str top "px")))))
 
+(defn- moves-trigger?
+  "Whether a scroll event's target carries `trigger` along: the document or a
+   scroll container around it. The listbox's own scroll and unrelated
+   scrollers (a chat pane following new output) leave it open."
+  [trigger e]
+  (let [t (.-target e)]
+    (or (not (.-contains t))
+        (.contains t trigger))))
+
 ;; ── Keyboard Navigation ─────────────────────────────────────────────
 
 (defn- focus-selected-or-first! [menu]
@@ -178,7 +188,7 @@
                                   (.click active)))
                               (= key "Tab")
                               (dismiss!))))
-              on-scroll (fn [_] (dismiss!))
+              on-scroll (fn [e] (when (moves-trigger? trigger e) (dismiss!)))
               on-resize (fn [_] (dismiss!))
               cleanup   (fn []
                           (.removeEventListener js/document "click" on-click true)

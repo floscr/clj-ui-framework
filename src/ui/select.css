@@ -60,6 +60,8 @@
   max-height: 16rem;
   padding: var(--size-1);
   overflow-y: auto;
+  /* scrolling past the list's end would scroll the page, which closes it */
+  overscroll-behavior: contain;
   background: var(--bg-1);
   border: var(--border-0);
   border-radius: var(--radius-panel);
